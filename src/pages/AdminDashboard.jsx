@@ -108,178 +108,177 @@ const AdminDashboard = () => {
         </div>
     )
 
-        </div >
+
+
+    const renderOrders = () => (
+        <div className="fade-in">
+            <div className="admin-header-actions">
+                <h2>Pedidos Recientes</h2>
+            </div>
+            <div className="products-table-container">
+                <table className="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th>Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {orders.length > 0 ? (
+                            orders.map(order => (
+                                <tr key={order.id}>
+                                    <td>#{order.id}</td>
+                                    <td>
+                                        <div className="font-bold">{order.profiles?.nombre || 'Usuario'}</div>
+                                        <div className="text-sm text-gray-500">{new Date(order.created_at).toLocaleDateString()}</div>
+                                    </td>
+                                    <td className="font-bold">${order.total}</td>
+                                    <td>
+                                        <span className={`badge ${order.estado === 'pendiente' ? 'badge-warning' : 'badge-success'}`}>
+                                            {order.estado}
+                                        </span>
+                                    </td>
+                                    <td style={{ maxWidth: '300px' }}>
+                                        <div className="text-sm text-gray-400">
+                                            {order.productos.map(p => `${p.quantity}x ${p.nombre}`).join(', ')}
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))
+                        ) : (
+                            <tr><td colSpan="5" className="text-center p-4">No hay pedidos registrados.</td></tr>
+                        )}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     )
 
-const renderOrders = () => (
-    <div className="fade-in">
-        <div className="admin-header-actions">
-            <h2>Pedidos Recientes</h2>
-        </div>
-        <div className="products-table-container">
-            <table className="admin-table">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Cliente</th>
-                        <th>Total</th>
-                        <th>Estado</th>
-                        <th>Detalle</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {orders.length > 0 ? (
-                        orders.map(order => (
-                            <tr key={order.id}>
-                                <td>#{order.id}</td>
+    const renderProducts = () => (
+        <div className="fade-in">
+            <div className="admin-header-actions">
+                <h2>Gestión de Productos</h2>
+                <button onClick={handleAddNew} className="btn-primary">
+                    <Plus size={20} /> Nuevo Producto
+                </button>
+            </div>
+            <div className="products-table-container">
+                <table className="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Precio</th>
+                            <th className="text-right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {products.map(product => (
+                            <tr key={product.id}>
                                 <td>
-                                    <div className="font-bold">{order.profiles?.nombre || 'Usuario'}</div>
-                                    <div className="text-sm text-gray-500">{new Date(order.created_at).toLocaleDateString()}</div>
-                                </td>
-                                <td className="font-bold">${order.total}</td>
-                                <td>
-                                    <span className={`badge ${order.estado === 'pendiente' ? 'badge-warning' : 'badge-success'}`}>
-                                        {order.estado}
-                                    </span>
-                                </td>
-                                <td style={{ maxWidth: '300px' }}>
-                                    <div className="text-sm text-gray-400">
-                                        {order.productos.map(p => `${p.quantity}x ${p.nombre}`).join(', ')}
+                                    <div className="product-cell">
+                                        {/* Placeholder image if none */}
+                                        <div className="product-thumb">
+                                            {product.imagen_url ? <img src={product.imagen_url} alt="" /> : <Package size={16} />}
+                                        </div>
+                                        <div>
+                                            <div className="product-name">{product.nombre}</div>
+                                            <div className="product-desc">{product.descripcion}</div>
+                                        </div>
                                     </div>
+                                </td>
+                                <td><span className="badge">{product.categorias?.nombre}</span></td>
+                                <td className="font-bold">${product.precio}</td>
+                                <td className="text-right">
+                                    <button onClick={() => handleEdit(product)} className="action-btn edit"><Edit size={18} /></button>
+                                    <button onClick={() => handleDelete(product.id)} className="action-btn delete"><Trash2 size={18} /></button>
                                 </td>
                             </tr>
-                        ))
-                    ) : (
-                        <tr><td colSpan="5" className="text-center p-4">No hay pedidos registrados.</td></tr>
-                    )}
-                </tbody>
-            </table>
-        </div>
-    </div>
-)
-
-const renderProducts = () => (
-    <div className="fade-in">
-        <div className="admin-header-actions">
-            <h2>Gestión de Productos</h2>
-            <button onClick={handleAddNew} className="btn-primary">
-                <Plus size={20} /> Nuevo Producto
-            </button>
-        </div>
-        <div className="products-table-container">
-            <table className="admin-table">
-                <thead>
-                    <tr>
-                        <th>Producto</th>
-                        <th>Categoría</th>
-                        <th>Precio</th>
-                        <th className="text-right">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {products.map(product => (
-                        <tr key={product.id}>
-                            <td>
-                                <div className="product-cell">
-                                    {/* Placeholder image if none */}
-                                    <div className="product-thumb">
-                                        {product.imagen_url ? <img src={product.imagen_url} alt="" /> : <Package size={16} />}
-                                    </div>
-                                    <div>
-                                        <div className="product-name">{product.nombre}</div>
-                                        <div className="product-desc">{product.descripcion}</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td><span className="badge">{product.categorias?.nombre}</span></td>
-                            <td className="font-bold">${product.precio}</td>
-                            <td className="text-right">
-                                <button onClick={() => handleEdit(product)} className="action-btn edit"><Edit size={18} /></button>
-                                <button onClick={() => handleDelete(product.id)} className="action-btn delete"><Trash2 size={18} /></button>
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
-    </div>
-)
-
-const renderMenu = () => (
-    <div className="fade-in centered-placeholder">
-        <h2>Editor de Menú del Día</h2>
-        <p>Próximamente... aquí podrás seleccionar los platos destacados.</p>
-    </div>
-)
-
-return (
-    <div className="admin-layout">
-        <AdminSidebar activeView={activeView} setActiveView={setActiveView} />
-
-        <main className="admin-main-content">
-            <header className="mobile-admin-header">
-                <h2>Panel de Control</h2>
-            </header>
-
-            <div className="content-wrapper">
-                {activeView === 'dashboard' && renderDashboard()}
-                {activeView === 'orders' && renderOrders()}
-                {activeView === 'products' && renderProducts()}
-                {activeView === 'menu' && renderMenu()}
+                        ))}
+                    </tbody>
+                </table>
             </div>
-        </main>
+        </div>
+    )
 
-        {isModalOpen && (
-            <div className="modal-overlay">
-                <div className="modal-card">
-                    <button onClick={() => setIsModalOpen(false)} className="modal-close"><X /></button>
-                    <h2>{editingProduct ? 'Editar Producto' : 'Nuevo Producto'}</h2>
+    const renderMenu = () => (
+        <div className="fade-in centered-placeholder">
+            <h2>Editor de Menú del Día</h2>
+            <p>Próximamente... aquí podrás seleccionar los platos destacados.</p>
+        </div>
+    )
 
-                    <form onSubmit={handleSubmit} className="admin-form">
-                        <input
-                            placeholder="Nombre del Producto"
-                            value={formData.nombre}
-                            onChange={e => setFormData({ ...formData, nombre: e.target.value })}
-                            required
-                        />
-                        <textarea
-                            placeholder="Descripción"
-                            value={formData.descripcion}
-                            onChange={e => setFormData({ ...formData, descripcion: e.target.value })}
-                        />
-                        <div className="form-row">
-                            <select
-                                value={formData.categoria_id}
-                                onChange={e => setFormData({ ...formData, categoria_id: e.target.value })}
-                                required
-                            >
-                                <option value="">Categoría</option>
-                                {categories.map(cat => (
-                                    <option key={cat.id} value={cat.id}>{cat.nombre}</option>
-                                ))}
-                            </select>
+    return (
+        <div className="admin-layout">
+            <AdminSidebar activeView={activeView} setActiveView={setActiveView} />
+
+            <main className="admin-main-content">
+                <header className="mobile-admin-header">
+                    <h2>Panel de Control</h2>
+                </header>
+
+                <div className="content-wrapper">
+                    {activeView === 'dashboard' && renderDashboard()}
+                    {activeView === 'orders' && renderOrders()}
+                    {activeView === 'products' && renderProducts()}
+                    {activeView === 'menu' && renderMenu()}
+                </div>
+            </main>
+
+            {isModalOpen && (
+                <div className="modal-overlay">
+                    <div className="modal-card">
+                        <button onClick={() => setIsModalOpen(false)} className="modal-close"><X /></button>
+                        <h2>{editingProduct ? 'Editar Producto' : 'Nuevo Producto'}</h2>
+
+                        <form onSubmit={handleSubmit} className="admin-form">
                             <input
-                                type="number"
-                                placeholder="Precio"
-                                value={formData.precio}
-                                onChange={e => setFormData({ ...formData, precio: e.target.value })}
+                                placeholder="Nombre del Producto"
+                                value={formData.nombre}
+                                onChange={e => setFormData({ ...formData, nombre: e.target.value })}
                                 required
                             />
-                        </div>
-                        <input
-                            placeholder="URL de Imagen (Ej: https://...)"
-                            value={formData.imagen_url}
-                            onChange={e => setFormData({ ...formData, imagen_url: e.target.value })}
-                        />
-                        <button type="submit" className="btn-submit">
-                            {editingProduct ? 'Actualizar' : 'Crear Producto'}
-                        </button>
-                    </form>
+                            <textarea
+                                placeholder="Descripción"
+                                value={formData.descripcion}
+                                onChange={e => setFormData({ ...formData, descripcion: e.target.value })}
+                            />
+                            <div className="form-row">
+                                <select
+                                    value={formData.categoria_id}
+                                    onChange={e => setFormData({ ...formData, categoria_id: e.target.value })}
+                                    required
+                                >
+                                    <option value="">Categoría</option>
+                                    {categories.map(cat => (
+                                        <option key={cat.id} value={cat.id}>{cat.nombre}</option>
+                                    ))}
+                                </select>
+                                <input
+                                    type="number"
+                                    placeholder="Precio"
+                                    value={formData.precio}
+                                    onChange={e => setFormData({ ...formData, precio: e.target.value })}
+                                    required
+                                />
+                            </div>
+                            <input
+                                placeholder="URL de Imagen (Ej: https://...)"
+                                value={formData.imagen_url}
+                                onChange={e => setFormData({ ...formData, imagen_url: e.target.value })}
+                            />
+                            <button type="submit" className="btn-submit">
+                                {editingProduct ? 'Actualizar' : 'Crear Producto'}
+                            </button>
+                        </form>
+                    </div>
                 </div>
-            </div>
-        )}
-    </div>
-)
+            )}
+        </div>
+    )
 }
 
 export default AdminDashboard
