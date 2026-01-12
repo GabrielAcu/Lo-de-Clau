@@ -11,10 +11,10 @@ const FloatingActions = () => {
                 href={`https://wa.me/${phoneNumber}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="floating-btn whatsapp-btn"
+                className="floating-btn whatsapp-btn-img"
                 aria-label="Contactar por WhatsApp"
             >
-                <MessageCircle size={32} />
+                <img src="/img/whatsapp2.png" alt="WhatsApp" />
             </a>
             <a
                 href={`tel:+${phoneNumber}`}
