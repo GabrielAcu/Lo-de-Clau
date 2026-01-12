@@ -5,6 +5,7 @@ import Hero from './components/Hero'
 import DailyMenu from './components/DailyMenu'
 import ProductGrid from './components/ProductGrid'
 import BackgroundVideo from './components/BackgroundVideo'
+import FloatingActions from './components/FloatingActions'
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
         </div>
       </main>
 
+      <FloatingActions />
       <Footer />
     </div>
   )
