@@ -1,0 +1,490 @@
+:root {
+  --primary-color: #e44d26;
+  --secondary-color: #58c762;
+  --dark-bg: #333;
+  --light-text: #fff;
+  --transition: all 0.3s ease;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+  list-style: none;
+  text-decoration: none;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* Video de fondo */
+.bg-video-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  background-color: #000;
+  /* Fallback negro para evitar flash blanco */
+}
+
+.bg-poster {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  transition: opacity 1s ease-in-out;
+  opacity: 1;
+}
+
+.bg-poster.fade-out {
+  opacity: 0;
+}
+
+.bg-video-element {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+
+.bg-video-element.fade-in {
+  opacity: 1;
+}
+
+.bg-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.2);
+  /* Oscurecer levemente para mejorar lectura */
+  pointer-events: none;
+}
+
+
+.pagina-header {
+  color: #333;
+  padding: 15px 30px;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background-color: #ffffff;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: var(--transition);
+}
+
+.header-logo-container {
+  width: 25%;
+  display: flex;
+}
+
+.header-logo {
+  max-height: 80px;
+  transition: var(--transition);
+}
+
+.header-menu {
+  width: 50%;
+}
+
+.header-menu ul {
+  display: flex;
+  justify-content: center;
+}
+
+.header-menu li {
+  margin: 0 15px;
+  font-size: 1.2rem;
+}
+
+.header-menu a {
+  color: #333;
+  font-weight: bold;
+  padding: 5px 10px;
+  transition: var(--transition);
+}
+
+.header-menu a:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+  color: #e44d26;
+  border-radius: 5px;
+}
+
+.header-spacer {
+  width: 25%;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: #333;
+  cursor: pointer;
+}
+
+.page-content-wrapper {
+  padding: 10px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Main Container */
+.main-container {
+  display: flex;
+  margin-top: 20px;
+  min-height: 600px;
+}
+
+.pagina-sidebar {
+  width: 25%;
+  padding: 20px;
+  border-radius: 10px;
+  background-color: rgba(224, 224, 224, 0.1);
+  backdrop-filter: blur(10px);
+  margin-right: 20px;
+}
+
+.pagina-content {
+  width: 75%;
+  padding: 20px;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+}
+
+.titulos {
+  text-align: center;
+  color: #ccc;
+  margin-bottom: 20px;
+}
+
+/* Galería */
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.imagen-container {
+  height: 200px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.galeria-imagen {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.imagen-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  color: white;
+}
+
+.imagen-container:hover .imagen-overlay {
+  opacity: 1;
+}
+
+.imagen-container:hover .galeria-imagen {
+  transform: scale(1.1);
+}
+
+.ver-menu {
+  color: white;
+  padding: 8px 20px;
+  border: 2px solid white;
+  border-radius: 20px;
+  margin-top: 10px;
+  transition: var(--transition);
+}
+
+.ver-menu:hover {
+  background-color: white;
+  color: black;
+}
+
+.pagina-footer {
+  background-color: rgba(51, 51, 51, 0.9);
+  color: white;
+  padding: 20px;
+  text-align: center;
+  margin-top: auto;
+}
+
+/* Responsividad */
+@media (max-width: 992px) {
+  .main-container {
+    flex-direction: column;
+  }
+
+  .pagina-sidebar,
+  .pagina-content {
+    width: 100%;
+    margin-right: 0;
+    margin-bottom: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .header-menu {
+    position: fixed;
+    top: 70px;
+    left: -100%;
+    width: 100%;
+    background-color: rgba(51, 51, 51, 0.95);
+    height: calc(100vh - 70px);
+    transition: var(--transition);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .header-menu.active {
+    left: 0;
+  }
+
+  .header-menu ul {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .header-menu li {
+    margin: 20px 0;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+}
+
+/* Estilos DailyMenu */
+.daily-menu-section {
+  width: 100%;
+  color: white;
+}
+
+.days-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+  justify-content: center;
+}
+
+.day-tab {
+  padding: 8px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  cursor: pointer;
+  border-radius: 20px;
+  transition: all 0.3s ease;
+}
+
+.day-tab:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.day-tab.active {
+  background: #e44d26;
+  border-color: #e44d26;
+}
+
+.menu-display {
+  background: rgba(0, 0, 0, 0.4);
+  padding: 20px;
+  border-radius: 12px;
+  min-height: 200px;
+}
+
+.loading-state,
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  gap: 15px;
+  color: #ccc;
+}
+
+.menu-title {
+  text-align: center;
+  font-size: 1.8rem;
+  margin-bottom: 25px;
+  color: #e44d26;
+}
+
+.plates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.plate-card {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: transform 0.3s ease;
+}
+
+.plate-card:hover {
+  transform: translateY(-5px);
+}
+
+.plate-image {
+  height: 180px;
+}
+
+.plate-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.plate-info {
+  padding: 15px;
+}
+
+.plate-info h4 {
+  margin-bottom: 8px;
+  font-size: 1.2rem;
+}
+
+.plate-description {
+  font-size: 0.9rem;
+  color: #ccc;
+  margin-bottom: 10px;
+}
+
+.plate-price {
+  font-weight: bold;
+  font-size: 1.1rem;
+  color: #58c762;
+}
+
+.mensaje-final {
+  text-align: center;
+  margin-top: 30px;
+  font-style: italic;
+  color: #ccc;
+}
+
+/* Estilos Carrusel / Hero */
+/* Carrusel Viewport (Marquee) */
+.marquee-wrapper {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  /* Mask gradient for smooth edges */
+  mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  /* Permitir que el ancho sea la suma de los hijos */
+  animation: scroll 30s linear infinite;
+  /* Animación continua muy suave */
+}
+
+/* Pausar al pasar el mouse */
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes scroll {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+    /* Moverse la mitad (que es un set completo de imágenes) */
+  }
+}
+
+.elemento-marquee {
+  width: 250px;
+  /* Ancho fijo para consistencia */
+  flex-shrink: 0;
+  padding: 0 20px;
+  /* Aumentado de 10px a 20px para más separación */
+  height: 250px;
+}
+
+.elemento-content {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  /* Aumentado para bordes más redondeados */
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  /* Sombra mejorada */
+  transition: transform 0.3s ease;
+}
+
+.carousel-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.carrusel-btn {
+  display: none;
+}
+
+/* Estilos ProductGrid Extra */
+.galeria-imagen-placeholder {
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #888;
+}
+
+.cat-icon {
+  width: 60px;
+  height: 60px;
+  margin-bottom: 10px;
+  object-fit: contain;
+}
