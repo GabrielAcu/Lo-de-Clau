@@ -495,16 +495,13 @@ body {
 
 /* Floating Actions */
 .floating-actions {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
+  /* Container now just holds them, positioning is individual */
   z-index: 2000;
 }
 
 .floating-btn {
+  position: fixed;
+  bottom: 20px;
   width: 60px;
   height: 60px;
   border-radius: 50%;
@@ -515,6 +512,7 @@ body {
   color: white;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
   transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  z-index: 2000;
 }
 
 .floating-btn:hover {
@@ -523,6 +521,7 @@ body {
 
 .whatsapp-btn {
   background-color: #25d366;
+  right: 20px;
 }
 
 .whatsapp-btn:hover {
@@ -530,10 +529,11 @@ body {
 }
 
 .phone-btn {
-  background-color: var(--primary-color);
+  background-color: #007bff;
+  /* Blue as requested */
+  left: 20px;
 }
 
 .phone-btn:hover {
-  background-color: #c0392b;
-  /* Darker red */
+  background-color: #0056b3;
 }
