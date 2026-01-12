@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { LayoutDashboard, Package, Calendar, Settings, LogOut } from 'lucide-react';
+import { LayoutDashboard, Package, Calendar, Settings, LogOut, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 
@@ -9,6 +9,7 @@ const AdminSidebar = ({ activeView, setActiveView }) => {
 
     const menuItems = [
         { id: 'dashboard', label: 'Panel Principal', icon: LayoutDashboard },
+        { id: 'orders', label: 'Pedidos', icon: ShoppingBag },
         { id: 'products', label: 'Productos', icon: Package },
         { id: 'menu', label: 'Menú del Día', icon: Calendar },
         // { id: 'settings', label: 'Configuración', icon: Settings },
