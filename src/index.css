@@ -79,11 +79,12 @@ body {
 
 .pagina-header {
   color: #333;
-  padding: 10px 20px;
-  /* Reduced padding */
+  padding: 0 20px;
+  /* Remove vertical padding */
+  height: 80px;
+  /* Fixed height for consistency */
   display: flex;
   justify-content: space-between;
-  /* Ensure proper spacing */
   align-items: center;
   position: sticky;
   top: 0;
@@ -95,12 +96,21 @@ body {
 
 .header-logo-container {
   width: 25%;
+  height: 100%;
+  /* Fill header height */
   display: flex;
+  align-items: center;
+  /* Center logo vertically */
 }
 
 .header-logo {
-  max-height: 50px;
-  /* Reduced height */
+  height: 100%;
+  /* Full height */
+  max-height: 70px;
+  /* Slightly less than header to breath */
+  width: auto;
+  /* Maintain aspect ratio */
+  object-fit: contain;
   transition: var(--transition);
 }
 
@@ -197,7 +207,8 @@ body {
 }
 
 .imagen-container {
-  height: 200px;
+  height: 250px;
+  /* Increased height */
   position: relative;
   overflow: hidden;
   border-radius: 12px;
