@@ -29,47 +29,48 @@ const Login = () => {
     }
 
     return (
-        <div className="login-page">
+        <div className="auth-page-wrapper">
             <Navbar />
-            <div className="main-container" style={{ justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
-                <div className="pagina-content" style={{ width: '100%', maxWidth: '400px' }}>
-                    <h2 className="titulos">Iniciar Sesión</h2>
-                    {error && <div style={{ color: 'red', textAlign: 'center', marginBottom: '10px' }}>{error}</div>}
-                    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                        <input
-                            type="email"
-                            placeholder="Email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            required
-                            style={{ padding: '10px', borderRadius: '5px', border: 'none' }}
-                        />
-                        <input
-                            type="password"
-                            placeholder="Contraseña"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                            style={{ padding: '10px', borderRadius: '5px', border: 'none' }}
-                        />
+            <div className="auth-content">
+                <div className="auth-card">
+                    <h2 className="auth-title">Bienvenido</h2>
+                    <p className="auth-subtitle">Ingresa a tu cuenta para pedir</p>
+
+                    {error && <div className="auth-error">{error}</div>}
+
+                    <form onSubmit={handleSubmit} className="auth-form">
+                        <div className="input-group">
+                            <input
+                                type="email"
+                                placeholder="Correo Electrónico"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                            />
+                        </div>
+                        <div className="input-group">
+                            <input
+                                type="password"
+                                placeholder="Contraseña"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
+                        </div>
                         <button
                             type="submit"
                             disabled={loading}
-                            style={{
-                                padding: '10px',
-                                backgroundColor: 'var(--primary-color)',
-                                color: 'white',
-                                border: 'none',
-                                borderRadius: '5px',
-                                cursor: 'pointer'
-                            }}
+                            className="auth-button"
                         >
-                            {loading ? 'Cargando...' : 'Entrar'}
+                            {loading ? 'Cargando...' : 'Iniciar Sesión'}
                         </button>
                     </form>
-                    <p style={{ textAlign: 'center', marginTop: '15px', color: '#ccc' }}>
-                        ¿No tienes cuenta? <Link to="/register" style={{ color: 'var(--primary-color)' }}>Regístrate</Link>
-                    </p>
+
+                    <div className="auth-footer">
+                        <p>
+                            ¿No tienes cuenta? <Link to="/register">Regístrate aquí</Link>
+                        </p>
+                    </div>
                 </div>
             </div>
             <Footer />
