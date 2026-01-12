@@ -1,11 +1,10 @@
-
 import React, { useState, useEffect } from 'react'
-import Navbar from '../components/Navbar'
-import Footer from '../components/Footer'
+import AdminSidebar from '../components/AdminSidebar'
 import { supabase } from '../lib/supabase'
-import { Plus, Edit, Trash2, X, Upload } from 'lucide-react'
+import { Plus, Edit, Trash2, X, Upload, TrendingUp, Package, ShoppingBag } from 'lucide-react'
 
 const AdminDashboard = () => {
+    const [activeView, setActiveView] = useState('dashboard')
     const [products, setProducts] = useState([])
     const [categories, setCategories] = useState([])
     const [loading, setLoading] = useState(true)
@@ -18,7 +17,7 @@ const AdminDashboard = () => {
         descripcion: '',
         precio: '',
         categoria_id: '',
-        imagen_url: '' // We will handle file upload separately in a real implementation
+        imagen_url: ''
     })
 
     useEffect(() => {
@@ -79,103 +78,152 @@ const AdminDashboard = () => {
         fetchData()
     }
 
-    return (
-        <div className="admin-page-wrapper" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-            <Navbar />
-            <div className="admin-content" style={{ flex: 1, padding: '20px', maxWidth: '1200px', margin: '0 auto', width: '100%' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', color: 'white' }}>
-                    <h1 style={{ fontSize: '2rem' }}>Panel de Administración</h1>
-                    <button
-                        onClick={handleAddNew}
-                        style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '10px 20px', backgroundColor: '#e44d26', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}
-                    >
-                        <Plus size={20} /> Nuevo Producto
-                    </button>
-                </div>
-
-                <div className="products-table-container" style={{ background: 'rgba(255,255,255,0.1)', backdropFilter: 'blur(10px)', borderRadius: '15px', padding: '20px', overflowX: 'auto' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', color: 'white' }}>
-                        <thead>
-                            <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.2)' }}>
-                                <th style={{ padding: '15px', textAlign: 'left' }}>Producto</th>
-                                <th style={{ padding: '15px', textAlign: 'left' }}>Categoría</th>
-                                <th style={{ padding: '15px', textAlign: 'left' }}>Precio</th>
-                                <th style={{ padding: '15px', textAlign: 'right' }}>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {products.map(product => (
-                                <tr key={product.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-                                    <td style={{ padding: '15px' }}>
-                                        <div style={{ fontWeight: 'bold' }}>{product.nombre}</div>
-                                        <div style={{ fontSize: '0.8rem', color: '#ccc' }}>{product.descripcion}</div>
-                                    </td>
-                                    <td style={{ padding: '15px' }}>{product.categorias?.nombre}</td>
-                                    <td style={{ padding: '15px' }}>${product.precio}</td>
-                                    <td style={{ padding: '15px', textAlign: 'right' }}>
-                                        <button onClick={() => handleEdit(product)} style={{ background: 'none', border: 'none', color: '#58c762', cursor: 'pointer', marginRight: '10px' }}><Edit size={18} /></button>
-                                        <button onClick={() => handleDelete(product.id)} style={{ background: 'none', border: 'none', color: '#ff6b6b', cursor: 'pointer' }}><Trash2 size={18} /></button>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+    // Views
+    const renderDashboard = () => (
+        <div className="dashboard-grid">
+            <div className="metric-card">
+                <div className="metric-icon"><Package color="#e44d26" /></div>
+                <div className="metric-info">
+                    <h3>Total Productos</h3>
+                    <p>{products.length}</p>
                 </div>
             </div>
+            <div className="metric-card">
+                <div className="metric-icon"><ShoppingBag color="#58c762" /></div>
+                <div className="metric-info">
+                    <h3>Pedidos Hoy</h3>
+                    <p>0</p>
+                </div>
+            </div>
+            <div className="metric-card">
+                <div className="metric-icon"><TrendingUp color="#007bff" /></div>
+                <div className="metric-info">
+                    <h3>Ingresos Hoy</h3>
+                    <p>$0</p>
+                </div>
+            </div>
+        </div>
+    )
+
+    const renderProducts = () => (
+        <div className="fade-in">
+            <div className="admin-header-actions">
+                <h2>Gestión de Productos</h2>
+                <button onClick={handleAddNew} className="btn-primary">
+                    <Plus size={20} /> Nuevo Producto
+                </button>
+            </div>
+            <div className="products-table-container">
+                <table className="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Precio</th>
+                            <th className="text-right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {products.map(product => (
+                            <tr key={product.id}>
+                                <td>
+                                    <div className="product-cell">
+                                        {/* Placeholder image if none */}
+                                        <div className="product-thumb">
+                                            {product.imagen_url ? <img src={product.imagen_url} alt="" /> : <Package size={16} />}
+                                        </div>
+                                        <div>
+                                            <div className="product-name">{product.nombre}</div>
+                                            <div className="product-desc">{product.descripcion}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span className="badge">{product.categorias?.nombre}</span></td>
+                                <td className="font-bold">${product.precio}</td>
+                                <td className="text-right">
+                                    <button onClick={() => handleEdit(product)} className="action-btn edit"><Edit size={18} /></button>
+                                    <button onClick={() => handleDelete(product.id)} className="action-btn delete"><Trash2 size={18} /></button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    )
+
+    const renderMenu = () => (
+        <div className="fade-in centered-placeholder">
+            <h2>Editor de Menú del Día</h2>
+            <p>Próximamente... aquí podrás seleccionar los platos destacados.</p>
+        </div>
+    )
+
+    return (
+        <div className="admin-layout">
+            <AdminSidebar activeView={activeView} setActiveView={setActiveView} />
+
+            <main className="admin-main-content">
+                <header className="mobile-admin-header">
+                    <h2>Panel de Control</h2>
+                </header>
+
+                <div className="content-wrapper">
+                    {activeView === 'dashboard' && renderDashboard()}
+                    {activeView === 'products' && renderProducts()}
+                    {activeView === 'menu' && renderMenu()}
+                </div>
+            </main>
 
             {isModalOpen && (
-                <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', background: 'rgba(0,0,0,0.8)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 3000 }}>
-                    <div style={{ background: '#333', padding: '30px', borderRadius: '15px', width: '90%', maxWidth: '500px', position: 'relative', color: 'white' }}>
-                        <button onClick={() => setIsModalOpen(false)} style={{ position: 'absolute', top: '15px', right: '15px', background: 'none', border: 'none', color: 'white', cursor: 'pointer' }}><X /></button>
-                        <h2 style={{ marginBottom: '20px' }}>{editingProduct ? 'Editar Producto' : 'Nuevo Producto'}</h2>
+                <div className="modal-overlay">
+                    <div className="modal-card">
+                        <button onClick={() => setIsModalOpen(false)} className="modal-close"><X /></button>
+                        <h2>{editingProduct ? 'Editar Producto' : 'Nuevo Producto'}</h2>
 
-                        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                        <form onSubmit={handleSubmit} className="admin-form">
                             <input
-                                placeholder="Nombre"
+                                placeholder="Nombre del Producto"
                                 value={formData.nombre}
                                 onChange={e => setFormData({ ...formData, nombre: e.target.value })}
-                                style={{ padding: '10px', background: 'rgba(255,255,255,0.1)', border: 'none', color: 'white', borderRadius: '5px' }}
                                 required
                             />
                             <textarea
                                 placeholder="Descripción"
                                 value={formData.descripcion}
                                 onChange={e => setFormData({ ...formData, descripcion: e.target.value })}
-                                style={{ padding: '10px', background: 'rgba(255,255,255,0.1)', border: 'none', color: 'white', borderRadius: '5px' }}
                             />
-                            <select
-                                value={formData.categoria_id}
-                                onChange={e => setFormData({ ...formData, categoria_id: e.target.value })}
-                                style={{ padding: '10px', background: 'rgba(255,255,255,0.1)', border: 'none', color: 'white', borderRadius: '5px' }}
-                                required
-                            >
-                                <option value="">Seleccionar Categoría</option>
-                                {categories.map(cat => (
-                                    <option key={cat.id} value={cat.id} style={{ color: 'black' }}>{cat.nombre}</option>
-                                ))}
-                            </select>
+                            <div className="form-row">
+                                <select
+                                    value={formData.categoria_id}
+                                    onChange={e => setFormData({ ...formData, categoria_id: e.target.value })}
+                                    required
+                                >
+                                    <option value="">Categoría</option>
+                                    {categories.map(cat => (
+                                        <option key={cat.id} value={cat.id}>{cat.nombre}</option>
+                                    ))}
+                                </select>
+                                <input
+                                    type="number"
+                                    placeholder="Precio"
+                                    value={formData.precio}
+                                    onChange={e => setFormData({ ...formData, precio: e.target.value })}
+                                    required
+                                />
+                            </div>
                             <input
-                                type="number"
-                                placeholder="Precio"
-                                value={formData.precio}
-                                onChange={e => setFormData({ ...formData, precio: e.target.value })}
-                                style={{ padding: '10px', background: 'rgba(255,255,255,0.1)', border: 'none', color: 'white', borderRadius: '5px' }}
-                                required
-                            />
-                            <input
-                                placeholder="URL de Imagen (Temporal)"
+                                placeholder="URL de Imagen (Ej: https://...)"
                                 value={formData.imagen_url}
                                 onChange={e => setFormData({ ...formData, imagen_url: e.target.value })}
-                                style={{ padding: '10px', background: 'rgba(255,255,255,0.1)', border: 'none', color: 'white', borderRadius: '5px' }}
                             />
-                            <button type="submit" style={{ padding: '12px', background: '#e44d26', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold' }}>
-                                Guardar
+                            <button type="submit" className="btn-submit">
+                                {editingProduct ? 'Actualizar' : 'Crear Producto'}
                             </button>
                         </form>
                     </div>
                 </div>
             )}
-            <Footer />
         </div>
     )
 }
