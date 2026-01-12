@@ -1,25 +1,77 @@
 import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, User, LogOut } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
+    const { user, signOut } = useAuth();
+    const location = useLocation();
+    const isHome = location.pathname === '/';
+
+    const handleLogout = async () => {
+        await signOut();
+        setIsOpen(false);
+    };
 
     return (
         <header className="pagina-header">
             <div className="header-logo-container">
-                <img
-                    src="/img/logo-removebg-preview.png"
-                    alt="Lo de Clau Logo"
-                    className="header-logo"
-                />
+                <Link to="/">
+                    <img
+                        src="/img/logo-removebg-preview.png"
+                        alt="Lo de Clau Logo"
+                        className="header-logo"
+                    />
+                </Link>
             </div>
 
             <nav className={`header-menu ${isOpen ? 'active' : ''}`}>
                 <ul>
-                    <li><a href="#" onClick={() => setIsOpen(false)}>Inicio</a></li>
-                    <li><a href="#menu" onClick={() => setIsOpen(false)}>Menú</a></li>
-                    <li><a href="#diario" onClick={() => setIsOpen(false)}>Menú del Día</a></li>
-                    <li><a href="#contacto" onClick={() => setIsOpen(false)}>Contacto</a></li>
+                    <li><Link to="/" onClick={() => setIsOpen(false)}>Inicio</Link></li>
+
+                    {isHome && (
+                        <>
+                            <li><a href="#menu" onClick={() => setIsOpen(false)}>Menú</a></li>
+                            <li><a href="#diario" onClick={() => setIsOpen(false)}>Menú del Día</a></li>
+                            <li><a href="#contacto" onClick={() => setIsOpen(false)}>Contacto</a></li>
+                        </>
+                    )}
+
+                    {user ? (
+                        <>
+                            {/* <li><Link to="/profile" onClick={() => setIsOpen(false)}>Mi Perfil</Link></li> */}
+                            <li>
+                                <button
+                                    onClick={handleLogout}
+                                    style={{
+                                        background: 'none',
+                                        border: 'none',
+                                        color: '#333',
+                                        cursor: 'pointer',
+                                        fontWeight: 'bold',
+                                        fontFamily: 'inherit',
+                                        fontSize: '1.2rem',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '5px'
+                                    }}
+                                >
+                                    <LogOut size={18} /> Salir
+                                </button>
+                            </li>
+                        </>
+                    ) : (
+                        <li>
+                            <Link
+                                to="/login"
+                                onClick={() => setIsOpen(false)}
+                                style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#e44d26' }}
+                            >
+                                <User size={18} /> Ingresar
+                            </Link>
+                        </li>
+                    )}
                 </ul>
             </nav>
 

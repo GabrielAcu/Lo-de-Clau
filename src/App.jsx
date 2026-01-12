@@ -1,40 +1,21 @@
+
 import React from 'react'
-import Navbar from './components/Navbar'
-import Footer from './components/Footer'
-import Hero from './components/Hero'
-import DailyMenu from './components/DailyMenu'
-import ProductGrid from './components/ProductGrid'
-import BackgroundVideo from './components/BackgroundVideo'
-import FloatingActions from './components/FloatingActions'
+import { Routes, Route, Navigate } from 'react-router-dom'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import Register from './pages/Register'
+// import AdminDashboard from './pages/AdminDashboard' // Will create later
+// import ProtectedRoute from './components/ProtectedRoute' // Will create later
 
 function App() {
   return (
-    <div className="app-container">
-      {/* Video de fondo */}
-      <BackgroundVideo />
-
-
-      <Navbar />
-
-      <main className="page-content-wrapper">
-        <Hero />
-
-        <div className="main-container">
-          <aside className="pagina-sidebar">
-            <h2 className="titulos">Menú del Día</h2>
-            <DailyMenu />
-          </aside>
-
-          <section className="pagina-content">
-            <h2 className="titulos">Nuestra Carta</h2>
-            <ProductGrid />
-          </section>
-        </div>
-      </main>
-
-      <FloatingActions />
-      <Footer />
-    </div>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      {/* <Route path="/admin" element={<ProtectedRoute adminOnly={true}><AdminDashboard /></ProtectedRoute>} /> */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   )
 }
 
