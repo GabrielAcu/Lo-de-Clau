@@ -190,6 +190,12 @@ body {
   gap: 20px;
 }
 
+@media (min-width: 992px) {
+  .galeria {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 .imagen-container {
   height: 200px;
   position: relative;
