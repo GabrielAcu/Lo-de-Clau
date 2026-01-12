@@ -519,13 +519,25 @@ body {
   transform: scale(1.1);
 }
 
-.whatsapp-btn {
-  background-color: #25d366;
+.whatsapp-btn-img {
+  background-color: transparent;
+  /* Assuming the PNG has its own bg or is transparent */
+  border: none;
+  box-shadow: none;
+  /* Optional: remove shadow if the image has its own shadow or looks weird */
   right: 20px;
 }
 
-.whatsapp-btn:hover {
-  background-color: #128c7e;
+.whatsapp-btn-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+  /* Add shadow to image content */
+}
+
+.whatsapp-btn-img:hover {
+  transform: scale(1.1);
 }
 
 .phone-btn {
