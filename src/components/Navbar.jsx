@@ -1,13 +1,30 @@
 import React, { useState } from 'react';
-import { Menu, X, User, LogOut } from 'lucide-react';
+import { Menu, X, User, LogOut, LayoutDashboard } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
+import { LayoutDashboard } from 'lucide-react'; // Import icon
+
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
-    const { user, signOut } = useAuth();
+    const { user, signOut, isAdmin } = useAuth(); // Destructure isAdmin
     const location = useLocation();
     const isHome = location.pathname === '/';
+
+    const AdminLink = () => {
+        if (!isAdmin) return null;
+        return (
+            <li>
+                <Link
+                    to="/admin"
+                    onClick={() => setIsOpen(false)}
+                    style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#e44d26' }}
+                >
+                    <LayoutDashboard size={18} /> Admin
+                </Link>
+            </li>
+        );
+    };
 
     const handleLogout = async () => {
         await signOut();
@@ -41,6 +58,13 @@ const Navbar = () => {
                     {user ? (
                         <>
                             {/* <li><Link to="/profile" onClick={() => setIsOpen(false)}>Mi Perfil</Link></li> */}
+                            {user && (
+                                <>
+                                    {/* Using explicit role check from context would be cleaner if destructured, but we can rely on verifying user/profile */}
+                                    {/* Link to Admin if profile says admin. We need to get profile or isAdmin from useAuth() destructuring above */}
+                                    <AdminLink />
+                                </>
+                            )}
                             <li>
                                 <button
                                     onClick={handleLogout}
