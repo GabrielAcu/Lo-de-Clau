@@ -162,24 +162,63 @@ body {
   flex-direction: column;
 }
 
-/* Main Container */
-.main-container {
-  display: flex;
-  margin-top: 20px;
-  min-height: 600px;
+/* Main Grid Layout */
+.home-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-areas:
+    "hero hero"
+    "sidebar content";
+  grid-template-columns: 300px 1fr;
+  /* Fixed sidebar width */
+}
+
+.grid-hero {
+  grid-area: hero;
+  width: 100%;
+}
+
+.grid-sidebar {
+  grid-area: sidebar;
+  min-width: 0;
+  /* Prevent flex/grid item overflow */
+}
+
+.grid-content {
+  grid-area: content;
+  min-width: 0;
+}
+
+/* Responsividad Mobile */
+@media (max-width: 992px) {
+  .home-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "sidebar"
+      "hero"
+      "content";
+    gap: 30px;
+  }
+
+  /* Adjust Hero height on mobile to prevent full screen dominance */
+  .carrusel-container {
+    height: auto;
+    min-height: 200px;
+  }
 }
 
 .pagina-sidebar {
-  width: 25%;
+  width: 100%;
+  /* Reset */
   padding: 20px;
   border-radius: 10px;
   background-color: rgba(224, 224, 224, 0.1);
   backdrop-filter: blur(10px);
-  margin-right: 20px;
 }
 
 .pagina-content {
-  width: 75%;
+  width: 100%;
+  /* Reset */
   padding: 20px;
   border-radius: 10px;
   background-color: rgba(255, 255, 255, 0.05);
@@ -268,17 +307,40 @@ body {
   margin-top: auto;
 }
 
-/* Responsividad */
-@media (max-width: 992px) {
-  .main-container {
-    flex-direction: column;
-  }
+/* Fix Daily Menu Tabs responsiveness */
+.days-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  /* Slightly reduced gap */
+  margin-bottom: 20px;
+  justify-content: center;
+}
 
-  .pagina-sidebar,
-  .pagina-content {
-    width: 100%;
-    margin-right: 0;
-    margin-bottom: 20px;
+.day-tab {
+  padding: 6px 12px;
+  /* Smaller padding for mobile */
+  font-size: 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  cursor: pointer;
+  border-radius: 20px;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  /* Prevent text wrapping */
+}
+
+@media (max-width: 480px) {
+  .days-tabs {
+    justify-content: flex-start;
+    /* Align start to allow scrolling if needed */
+    overflow-x: auto;
+    /* Allow horizontal scroll if too many days */
+    padding-bottom: 5px;
+    /* Space for scrollbar */
+    flex-wrap: nowrap;
+    /* Force single line scroll on very small screens */
   }
 }
 
