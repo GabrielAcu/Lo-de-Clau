@@ -3,7 +3,7 @@ import { Menu, X, User, LogOut, LayoutDashboard } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-import { LayoutDashboard } from 'lucide-react'; // Import icon
+
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
