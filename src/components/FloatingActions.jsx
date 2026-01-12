@@ -14,7 +14,7 @@ const FloatingActions = () => {
                 className="floating-btn whatsapp-btn-img"
                 aria-label="Contactar por WhatsApp"
             >
-                <img src="/img/whatsapp2.png" alt="WhatsApp" />
+                <img src="/img/logoWhatasapp.png" alt="WhatsApp" />
             </a>
             <a
                 href={`tel:+${phoneNumber}`}

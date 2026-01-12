@@ -521,15 +521,17 @@ body {
 
 .whatsapp-btn-img {
   background-color: transparent;
-  width: 100px;
-  height: 100px;
+  width: 60px;
+  /* Reset to 60px */
+  height: 60px;
+  /* Reset to 60px */
   border-radius: 50%;
   overflow: hidden;
-  /* Fix for roundness */
   border: none;
   box-shadow: none;
   right: 20px;
-  bottom: 0px;
+  bottom: 20px;
+  /* Align with phone button */
 }
 
 .whatsapp-btn-img img {
