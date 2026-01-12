@@ -79,8 +79,11 @@ body {
 
 .pagina-header {
   color: #333;
-  padding: 15px 30px;
+  padding: 10px 20px;
+  /* Reduced padding */
   display: flex;
+  justify-content: space-between;
+  /* Ensure proper spacing */
   align-items: center;
   position: sticky;
   top: 0;
@@ -96,7 +99,8 @@ body {
 }
 
 .header-logo {
-  max-height: 80px;
+  max-height: 50px;
+  /* Reduced height */
   transition: var(--transition);
 }
 
