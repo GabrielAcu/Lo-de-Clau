@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { Loader2, Image as ImageIcon, ArrowLeft, ShoppingCart, Plus } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { motion } from 'framer-motion';
 
 const ProductGrid = () => {
     const [categories, setCategories] = useState([]);
@@ -67,7 +68,12 @@ const ProductGrid = () => {
 
     if (selectedCategory) {
         return (
-            <div className="products-view fade-in">
+            <motion.div
+                className="products-view"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+            >
                 <button onClick={handleBack} className="back-btn">
                     <ArrowLeft size={20} /> Volver a Categorías
                 </button>
@@ -80,8 +86,15 @@ const ProductGrid = () => {
                     </div>
                 ) : products.length > 0 ? (
                     <div className="products-list-grid">
-                        {products.map(product => (
-                            <div key={product.id} className="product-card-public">
+                        {products.map((product, index) => (
+                            <motion.div
+                                key={product.id}
+                                className="product-card-public"
+                                initial={{ opacity: 0, y: 50 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.5, delay: index * 0.1 }}
+                            >
                                 <div className="product-img-container">
                                     {product.imagen_url ? (
                                         <img src={product.imagen_url} alt={product.nombre} />
@@ -102,7 +115,7 @@ const ProductGrid = () => {
                                         </button>
                                     </div>
                                 </div>
-                            </div>
+                            </motion.div>
                         ))}
                     </div>
                 ) : (
@@ -110,15 +123,23 @@ const ProductGrid = () => {
                         <p>No hay productos en esta categoría.</p>
                     </div>
                 )}
-            </div>
+            </motion.div>
         );
     }
 
     return (
         <div className="galeria">
             {categories.length > 0 ? (
-                categories.map((cat) => (
-                    <div key={cat.id} className="imagen-container" onClick={() => handleCategoryClick(cat)}>
+                categories.map((cat, index) => (
+                    <motion.div
+                        key={cat.id}
+                        className="imagen-container"
+                        onClick={() => handleCategoryClick(cat)}
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.5, delay: index * 0.1 }}
+                    >
                         {cat.imagen_bg ? (
                             <img src={cat.imagen_bg} alt={cat.nombre} className="galeria-imagen" loading="lazy" />
                         ) : (
@@ -132,7 +153,7 @@ const ProductGrid = () => {
                             <h3>{cat.nombre}</h3>
                             <button className="ver-menu">Ver Productos</button>
                         </div>
-                    </div>
+                    </motion.div>
                 ))
             ) : (
                 <div className="empty-state">

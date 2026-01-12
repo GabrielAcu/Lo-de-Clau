@@ -14,16 +14,15 @@ const Home = () => {
             <Navbar />
             <BackgroundVideo />
 
-            <div className="page-content-wrapper">
-                <Hero />
-
-                <div className="main-container">
-                    <div className="pagina-sidebar">
-                        <DailyMenu />
-                    </div>
-                    <div className="pagina-content">
-                        <ProductGrid />
-                    </div>
+            <div className="page-content-wrapper home-grid">
+                <div className="grid-hero">
+                    <Hero />
+                </div>
+                <div className="grid-sidebar">
+                    <DailyMenu />
+                </div>
+                <div className="grid-content">
+                    <ProductGrid />
                 </div>
             </div>
 
