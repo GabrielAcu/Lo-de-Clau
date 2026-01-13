@@ -79,24 +79,26 @@ const ProductGrid = () => {
                         <Loader2 className="animate-spin" size={32} />
                     </div>
                 ) : products.length > 0 ? (
-                    <div className="products-list-grid">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {products.map(product => (
-                            <div key={product.id} className="product-card-public">
-                                <div className="product-img-container">
+                            <div key={product.id} className="bg-white rounded-xl overflow-hidden shadow-lg transition-transform duration-300 hover:-translate-y-1 flex flex-col">
+                                <div className="h-48 w-full bg-gray-100 flex items-center justify-center overflow-hidden relative">
                                     {product.imagen_url ? (
-                                        <img src={product.imagen_url} alt={product.nombre} />
+                                        <img src={product.imagen_url} alt={product.nombre} className="w-full h-full object-cover" />
                                     ) : (
-                                        <div className="placeholder-img"><ImageIcon /></div>
+                                        <div className="flex flex-col items-center justify-center text-gray-400">
+                                            <ImageIcon size={48} />
+                                        </div>
                                     )}
                                 </div>
-                                <div className="product-info-public">
-                                    <h3>{product.nombre}</h3>
-                                    <p className="desc">{product.descripcion}</p>
-                                    <div className="price-row">
-                                        <span className="price">${product.precio}</span>
+                                <div className="p-5 flex-1 flex flex-col">
+                                    <h3 className="text-lg font-bold text-gray-800 mb-1">{product.nombre}</h3>
+                                    <p className="text-sm text-gray-600 mb-4 h-10 line-clamp-2">{product.descripcion}</p>
+                                    <div className="mt-auto flex justify-between items-center w-full">
+                                        <span className="text-xl font-bold text-gray-900">${product.precio}</span>
                                         <button
                                             onClick={() => addToCart(product)}
-                                            className="add-btn"
+                                            className="bg-[#e44d26] text-white border-none py-2 px-4 rounded-full flex items-center gap-2 font-bold cursor-pointer transition-colors duration-200 hover:bg-[#c0391b]"
                                         >
                                             <Plus size={18} /> Agregar
                                         </button>
@@ -106,7 +108,7 @@ const ProductGrid = () => {
                         ))}
                     </div>
                 ) : (
-                    <div className="empty-state">
+                    <div className="flex flex-col items-center justify-center py-10 text-gray-400">
                         <p>No hay productos en esta categoría.</p>
                     </div>
                 )}
@@ -115,27 +117,35 @@ const ProductGrid = () => {
     }
 
     return (
-        <div className="galeria">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
             {categories.length > 0 ? (
                 categories.map((cat) => (
-                    <div key={cat.id} className="imagen-container" onClick={() => handleCategoryClick(cat)}>
+                    <div
+                        key={cat.id}
+                        className="relative h-64 rounded-2xl overflow-hidden cursor-pointer group shadow-xl transition-transform duration-300 hover:-translate-y-2"
+                        onClick={() => handleCategoryClick(cat)}
+                    >
                         {cat.imagen_bg ? (
-                            <img src={cat.imagen_bg} alt={cat.nombre} className="galeria-imagen" loading="lazy" />
+                            <img src={cat.imagen_bg} alt={cat.nombre} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />
                         ) : (
-                            <div className="galeria-imagen-placeholder">
-                                <ImageIcon size={48} />
-                                <span>{cat.nombre}</span>
+                            <div className="w-full h-full bg-white/10 flex flex-col items-center justify-center text-gray-300">
+                                <ImageIcon size={64} className="mb-2" />
+                                <span className="text-xl font-bold">{cat.nombre}</span>
                             </div>
                         )}
-                        <div className="imagen-overlay">
-                            {cat.icono && <img src={cat.icono} alt="" className="cat-icon" />}
-                            <h3>{cat.nombre}</h3>
-                            <button className="ver-menu">Ver Productos</button>
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end p-6">
+                            <div className="transform transition-transform duration-300 translate-y-2 group-hover:translate-y-0">
+                                {cat.icono && <img src={cat.icono} alt="" className="w-12 h-12 mb-2 invert brightness-0 filter drop-shadow-lg" />}
+                                <h3 className="text-2xl font-bold text-white mb-2 shadow-black drop-shadow-md">{cat.nombre}</h3>
+                                <button className="bg-[#e44d26] text-white py-2 px-6 rounded-full font-bold text-sm opacity-0 transform translate-y-4 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 hover:bg-[#c0391b]">
+                                    Ver Productos
+                                </button>
+                            </div>
                         </div>
                     </div>
                 ))
             ) : (
-                <div className="empty-state">
+                <div className="col-span-full flex flex-col items-center justify-center py-20 text-gray-400 bg-white/5 rounded-xl backdrop-blur-sm">
                     <p>No hay categorías cargadas.</p>
                 </div>
             )}
