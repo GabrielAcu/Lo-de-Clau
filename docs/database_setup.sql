@@ -1,9 +1,11 @@
 -- ============================================
--- VERIFICACIÓN Y AJUSTE DE ESTRUCTURA EXISTENTE
--- Ejecutar PRIMERO este script para adaptar las tablas existentes
+-- SISTEMA DE GESTIÓN INTEGRAL PARA PIZZERÍA
+-- Script adaptado para estructura existente (BIGINT IDs)
 -- ============================================
 
--- 1. Verificar y agregar columnas faltantes a categorias
+-- ============================================
+-- 1. AJUSTAR TABLA CATEGORIAS EXISTENTE
+-- ============================================
 ALTER TABLE categorias 
   ADD COLUMN IF NOT EXISTS activa BOOLEAN DEFAULT false,
   ADD COLUMN IF NOT EXISTS orden INTEGER DEFAULT 0;
@@ -12,7 +14,9 @@ ALTER TABLE categorias
 UPDATE categorias SET activa = true WHERE nombre = 'Pizzas';
 UPDATE categorias SET activa = false WHERE nombre != 'Pizzas';
 
--- 2. Verificar y agregar columnas a productos
+-- ============================================
+-- 2. AJUSTAR TABLA PRODUCTOS EXISTENTE
+-- ============================================
 ALTER TABLE productos 
   ADD COLUMN IF NOT EXISTS costo_produccion DECIMAL(10,2) DEFAULT 0,
   ADD COLUMN IF NOT EXISTS margen_ganancia DECIMAL(5,2) DEFAULT 60,
@@ -22,7 +26,7 @@ ALTER TABLE productos
 -- 3. TABLA: insumos
 -- ============================================
 CREATE TABLE IF NOT EXISTS insumos (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id BIGSERIAL PRIMARY KEY,
   nombre VARCHAR(100) NOT NULL,
   unidad VARCHAR(20) NOT NULL,
   stock_actual DECIMAL(10,2) NOT NULL DEFAULT 0,
@@ -34,8 +38,9 @@ CREATE TABLE IF NOT EXISTS insumos (
   updated_at TIMESTAMP DEFAULT NOW()
 );
 
--- Insertar insumos básicos para pizzas
-INSERT INTO insumos (nombre, unidad, stock_actual, stock_minimo, costo_unitario) VALUES
+-- Insertar insumos básicos (solo si la tabla está vacía)
+INSERT INTO insumos (nombre, unidad, stock_actual, stock_minimo, costo_unitario) 
+SELECT * FROM (VALUES
   ('Harina 000', 'kg', 50, 25, 400),
   ('Muzzarella', 'kg', 20, 10, 3000),
   ('Salsa de tomate', 'kg', 10, 5, 800),
@@ -46,15 +51,16 @@ INSERT INTO insumos (nombre, unidad, stock_actual, stock_minimo, costo_unitario)
   ('Sal', 'kg', 2, 1, 200),
   ('Levadura', 'kg', 1, 0.5, 1000),
   ('Orégano', 'kg', 0.5, 0.2, 800)
-ON CONFLICT DO NOTHING;
+) AS v(nombre, unidad, stock_actual, stock_minimo, costo_unitario)
+WHERE NOT EXISTS (SELECT 1 FROM insumos LIMIT 1);
 
 -- ============================================
 -- 4. TABLA: recetas
 -- ============================================
 CREATE TABLE IF NOT EXISTS recetas (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  producto_id UUID REFERENCES productos(id) ON DELETE CASCADE,
-  insumo_id UUID REFERENCES insumos(id) ON DELETE CASCADE,
+  id BIGSERIAL PRIMARY KEY,
+  producto_id BIGINT REFERENCES productos(id) ON DELETE CASCADE,
+  insumo_id BIGINT REFERENCES insumos(id) ON DELETE CASCADE,
   cantidad DECIMAL(10,3) NOT NULL,
   created_at TIMESTAMP DEFAULT NOW(),
   UNIQUE(producto_id, insumo_id)
@@ -64,7 +70,7 @@ CREATE TABLE IF NOT EXISTS recetas (
 -- 5. TABLA: gastos
 -- ============================================
 CREATE TABLE IF NOT EXISTS gastos (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id BIGSERIAL PRIMARY KEY,
   categoria VARCHAR(50) NOT NULL,
   descripcion TEXT NOT NULL,
   monto DECIMAL(10,2) NOT NULL,
@@ -82,8 +88,8 @@ CREATE INDEX IF NOT EXISTS idx_gastos_categoria ON gastos(categoria);
 -- 6. TABLA: compras
 -- ============================================
 CREATE TABLE IF NOT EXISTS compras (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  insumo_id UUID REFERENCES insumos(id) ON DELETE SET NULL,
+  id BIGSERIAL PRIMARY KEY,
+  insumo_id BIGINT REFERENCES insumos(id) ON DELETE SET NULL,
   cantidad DECIMAL(10,2) NOT NULL,
   costo_total DECIMAL(10,2) NOT NULL,
   costo_unitario DECIMAL(10,2) NOT NULL,
@@ -100,7 +106,7 @@ CREATE INDEX IF NOT EXISTS idx_compras_fecha ON compras(fecha DESC);
 -- 7. TABLA: ventas
 -- ============================================
 CREATE TABLE IF NOT EXISTS ventas (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id BIGSERIAL PRIMARY KEY,
   total DECIMAL(10,2) NOT NULL,
   fecha TIMESTAMP DEFAULT NOW(),
   cliente_nombre VARCHAR(100),
@@ -118,9 +124,9 @@ CREATE INDEX IF NOT EXISTS idx_ventas_fecha ON ventas(fecha DESC);
 -- 8. TABLA: detalle_ventas
 -- ============================================
 CREATE TABLE IF NOT EXISTS detalle_ventas (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  venta_id UUID REFERENCES ventas(id) ON DELETE CASCADE,
-  producto_id UUID REFERENCES productos(id) ON DELETE SET NULL,
+  id BIGSERIAL PRIMARY KEY,
+  venta_id BIGINT REFERENCES ventas(id) ON DELETE CASCADE,
+  producto_id BIGINT REFERENCES productos(id) ON DELETE SET NULL,
   cantidad INTEGER NOT NULL,
   precio_unitario DECIMAL(10,2) NOT NULL,
   subtotal DECIMAL(10,2) NOT NULL,
@@ -150,7 +156,7 @@ CREATE TRIGGER update_insumos_updated_at
 -- ============================================
 -- FUNCIÓN: Calcular costo de producción
 -- ============================================
-CREATE OR REPLACE FUNCTION calcular_costo_produccion(p_producto_id UUID)
+CREATE OR REPLACE FUNCTION calcular_costo_produccion(p_producto_id BIGINT)
 RETURNS DECIMAL AS $$
 DECLARE
   v_costo DECIMAL(10,2);
@@ -326,4 +332,5 @@ WHERE DATE_TRUNC('month', v.fecha) = DATE_TRUNC('month', CURRENT_DATE);
 
 -- ============================================
 -- ✅ SCRIPT COMPLETADO
+-- Todas las tablas usan BIGINT para compatibilidad
 -- ============================================
