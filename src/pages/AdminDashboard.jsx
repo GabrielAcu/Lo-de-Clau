@@ -10,7 +10,7 @@ import InventoryManager from '../components/admin/InventoryManager'
 import SalesManager from '../components/admin/SalesManager'
 
 const AdminDashboard = () => {
-    const [activeView, setActiveView] = useState('dashboard')
+    const [activeView, setActiveView] = useState('sales')
     const [products, setProducts] = useState([])
     const [categories, setCategories] = useState([])
     const [orders, setOrders] = useState([])
