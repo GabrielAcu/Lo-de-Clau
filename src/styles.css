@@ -1509,3 +1509,16 @@ body {
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
 }
 
+
+/* Fix admin products button specifically */
+.admin-header-actions h2 {
+  margin: 0;
+  color: white;
+}
+
+.admin-header-actions button {
+  width: auto !important;
+  max-width: 200px;
+  flex-shrink: 0;
+}
+
