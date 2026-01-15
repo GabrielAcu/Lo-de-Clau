@@ -7,6 +7,7 @@ import CategoryManager from '../components/admin/CategoryManager'
 import RecipeManager from '../components/admin/RecipeManager'
 import PurchaseManager from '../components/admin/PurchaseManager'
 import InventoryManager from '../components/admin/InventoryManager'
+import SalesManager from '../components/admin/SalesManager'
 
 const AdminDashboard = () => {
     const [activeView, setActiveView] = useState('dashboard')
@@ -291,6 +292,12 @@ const AdminDashboard = () => {
         </div>
     )
 
+    const renderSales = () => (
+        <div className="fade-in">
+            <SalesManager />
+        </div>
+    )
+
     return (
         <div className="admin-layout">
             <AdminSidebar activeView={activeView} setActiveView={setActiveView} />
@@ -303,6 +310,7 @@ const AdminDashboard = () => {
                 <div className="content-wrapper">
                     {activeView === 'dashboard' && renderDashboard()}
                     {activeView === 'orders' && renderOrders()}
+                    {activeView === 'sales' && renderSales()}
                     {activeView === 'products' && renderProducts()}
                     {activeView === 'recipes' && renderRecipes()}
                     {activeView === 'inventory' && renderInventory()}
