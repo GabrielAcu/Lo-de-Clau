@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { Plus, Edit, Trash2, X, Upload, TrendingUp, Package, ShoppingBag } from 'lucide-react'
 import PricingCalculator from '../components/admin/PricingCalculator'
 import CategoryManager from '../components/admin/CategoryManager'
+import RecipeManager from '../components/admin/RecipeManager'
 
 const AdminDashboard = () => {
     const [activeView, setActiveView] = useState('dashboard')
@@ -270,6 +271,12 @@ const AdminDashboard = () => {
         </div>
     )
 
+    const renderRecipes = () => (
+        <div className="fade-in">
+            <RecipeManager />
+        </div>
+    )
+
     return (
         <div className="admin-layout">
             <AdminSidebar activeView={activeView} setActiveView={setActiveView} />
@@ -283,6 +290,7 @@ const AdminDashboard = () => {
                     {activeView === 'dashboard' && renderDashboard()}
                     {activeView === 'orders' && renderOrders()}
                     {activeView === 'products' && renderProducts()}
+                    {activeView === 'recipes' && renderRecipes()}
                     {activeView === 'pricing' && renderPricing()}
                     {activeView === 'categories' && renderCategories()}
                     {activeView === 'menu' && renderMenu()}

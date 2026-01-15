@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { LayoutDashboard, Package, Calendar, Settings, LogOut, ShoppingBag, DollarSign, FolderTree } from 'lucide-react';
+import { LayoutDashboard, Package, Calendar, Settings, LogOut, ShoppingBag, DollarSign, FolderTree, ChefHat } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 
@@ -11,6 +11,7 @@ const AdminSidebar = ({ activeView, setActiveView }) => {
         { id: 'dashboard', label: 'Panel Principal', icon: LayoutDashboard },
         { id: 'orders', label: 'Pedidos', icon: ShoppingBag },
         { id: 'products', label: 'Productos', icon: Package },
+        { id: 'recipes', label: 'Recetas', icon: ChefHat },
         { id: 'pricing', label: 'Precios', icon: DollarSign },
         { id: 'categories', label: 'Categorías', icon: FolderTree },
         { id: 'menu', label: 'Menú del Día', icon: Calendar },
