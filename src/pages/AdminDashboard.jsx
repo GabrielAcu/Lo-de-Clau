@@ -5,6 +5,7 @@ import { Plus, Edit, Trash2, X, Upload, TrendingUp, Package, ShoppingBag } from 
 import PricingCalculator from '../components/admin/PricingCalculator'
 import CategoryManager from '../components/admin/CategoryManager'
 import RecipeManager from '../components/admin/RecipeManager'
+import PurchaseManager from '../components/admin/PurchaseManager'
 
 const AdminDashboard = () => {
     const [activeView, setActiveView] = useState('dashboard')
@@ -277,6 +278,12 @@ const AdminDashboard = () => {
         </div>
     )
 
+    const renderPurchases = () => (
+        <div className="fade-in">
+            <PurchaseManager />
+        </div>
+    )
+
     return (
         <div className="admin-layout">
             <AdminSidebar activeView={activeView} setActiveView={setActiveView} />
@@ -291,6 +298,7 @@ const AdminDashboard = () => {
                     {activeView === 'orders' && renderOrders()}
                     {activeView === 'products' && renderProducts()}
                     {activeView === 'recipes' && renderRecipes()}
+                    {activeView === 'purchases' && renderPurchases()}
                     {activeView === 'pricing' && renderPricing()}
                     {activeView === 'categories' && renderCategories()}
                     {activeView === 'menu' && renderMenu()}
