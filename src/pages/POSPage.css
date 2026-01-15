@@ -1,8 +1,19 @@
 .pos-page {
+    --glass-bg: rgba(255, 255, 255, 0.03);
+    --glass-bg-hover: rgba(255, 255, 255, 0.07);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --pos-accent: #ff8c00;
+    --pos-accent-gradient: linear-gradient(135deg, #ff8c00 0%, #ff4500 100%);
+    --pos-success: #32cd32;
+    --pos-success-gradient: linear-gradient(135deg, #32cd32 0%, #228b22 100%);
+    --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    --card-radius: 16px;
+
     min-height: 100vh;
-    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    background: radial-gradient(circle at top right, #2d2d2d, #1a1a1a);
     display: flex;
     flex-direction: column;
+    color: white;
 }
 
 /* Header */
@@ -504,5 +515,59 @@
 @media (min-width: 993px) {
     .mobile-view-container {
         display: none;
+    }
+}
+
+/* Mobile Header utility */
+.mobile-only {
+    display: none;
+}
+
+@media (max-width: 992px) {
+    .mobile-only {
+        display: block;
+    }
+
+    .pos-products h2.desktop-only {
+        display: none;
+    }
+
+    /* Stacked Cart Item Styles */
+    .cart-item {
+        display: flex;
+        /* Changed from grid to flex for better column control */
+        flex-direction: column;
+        gap: 8px;
+        align-items: stretch;
+    }
+
+    .item-main-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        padding-bottom: 4px;
+        margin-bottom: 4px;
+    }
+
+    .item-name {
+        font-size: 1.1rem;
+    }
+
+    .item-unit-price {
+        color: #888;
+        font-size: 0.9rem;
+    }
+
+    .item-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .item-total {
+        font-size: 1.3rem;
+        /* Make total bigger */
+        text-align: right;
     }
 }

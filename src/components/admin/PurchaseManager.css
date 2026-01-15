@@ -400,3 +400,93 @@
         padding: 8px 6px;
     }
 }
+
+/* Mobile Purchases Card Styles */
+.mobile-purchases-list {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mobile-purchase-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.purchase-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.purchase-ingredient {
+    display: flex;
+    flex-direction: column;
+}
+
+.purchase-ingredient strong {
+    color: white;
+    font-size: 1rem;
+}
+
+.purchase-date {
+    color: #888;
+    font-size: 0.8rem;
+}
+
+.purchase-total {
+    color: #ff9800;
+    /* Orange/Gold for cost */
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.purchase-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.purchase-details {
+    display: flex;
+    justify-content: space-between;
+    color: #ccc;
+    font-size: 0.9rem;
+}
+
+.purchase-provider {
+    font-size: 0.85rem;
+    color: #888;
+    font-style: italic;
+}
+
+.btn-delete-mobile {
+    background: rgba(220, 53, 69, 0.2);
+    color: #ff6b6b;
+    border: 1px solid rgba(220, 53, 69, 0.3);
+    padding: 6px;
+    border-radius: 4px;
+    width: 100%;
+    margin-top: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.desktop-only-table {
+    display: table;
+}
+
+@media (max-width: 992px) {
+    .desktop-only-table {
+        display: none !important;
+    }
+
+    .mobile-purchases-list {
+        display: flex;
+    }
+}

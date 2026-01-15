@@ -9,7 +9,7 @@ import PurchaseManager from '../components/admin/PurchaseManager'
 import InventoryManager from '../components/admin/InventoryManager'
 import SalesManager from '../components/admin/SalesManager'
 
-const AdminDashboard = ({ initialView = 'sales', mobileEmbedded = false }) => {
+const AdminDashboard = ({ initialView = 'grid_menu', mobileEmbedded = false }) => {
     const [activeView, setActiveView] = useState(initialView)
     const [products, setProducts] = useState([])
     const [categories, setCategories] = useState([])
@@ -108,8 +108,45 @@ const AdminDashboard = ({ initialView = 'sales', mobileEmbedded = false }) => {
     }
 
     // Views
+    const renderGridMenu = () => (
+        <div className="grid-menu-container fade-in">
+            <h2>Panel de Administración</h2>
+            <div className="admin-grid-menu">
+                <button className="admin-grid-item" onClick={() => setActiveView('products')}>
+                    <Package size={32} color="#667eea" />
+                    <span>Productos</span>
+                </button>
+                <button className="admin-grid-item" onClick={() => setActiveView('categories')}>
+                    <Menu size={32} color="#764ba2" />
+                    <span>Categorías</span>
+                </button>
+                <button className="admin-grid-item" onClick={() => setActiveView('recipes')}>
+                    <div className="icon-wrapper">🍝</div>
+                    <span>Recetas</span>
+                </button>
+                <button className="admin-grid-item" onClick={() => setActiveView('pricing')}>
+                    <TrendingUp size={32} color="#007bff" />
+                    <span>Precios</span>
+                </button>
+                <button className="admin-grid-item" onClick={() => setActiveView('inventory')}>
+                    <div className="icon-wrapper">📦</div>
+                    <span>Stock</span>
+                </button>
+                <button className="admin-grid-item" onClick={() => setActiveView('purchases')}>
+                    <ShoppingBag size={32} color="#58c762" />
+                    <span>Compras</span>
+                </button>
+                <button className="admin-grid-item" onClick={() => setActiveView('dashboard')}>
+                    <div className="icon-wrapper">📊</div>
+                    <span>Reportes</span>
+                </button>
+            </div>
+        </div>
+    )
+
     const renderDashboard = () => (
         <div className="dashboard-grid">
+            {/* Metric cards kept as useful info inside the 'Reportes' or Dashboard view */}
             <div className="metric-card">
                 <div className="metric-icon"><Package color="#e44d26" /></div>
                 <div className="metric-info">
@@ -227,7 +264,8 @@ const AdminDashboard = ({ initialView = 'sales', mobileEmbedded = false }) => {
                     <Plus size={20} /> Nuevo Producto
                 </button>
             </div>
-            <div className="products-table-container">
+            {/* Desktop Table View */}
+            <div className="products-table-container desktop-only-table">
                 <table className="admin-table">
                     <thead>
                         <tr>
@@ -262,6 +300,37 @@ const AdminDashboard = ({ initialView = 'sales', mobileEmbedded = false }) => {
                         ))}
                     </tbody>
                 </table>
+            </div>
+
+            {/* Mobile Card View */}
+            <div className="mobile-products-list">
+                {products.length > 0 ? (
+                    products.map(product => (
+                        <div key={product.id} className="mobile-product-card">
+                            <div className="product-card-header">
+                                <div className="product-thumb-small">
+                                    {product.imagen_url ? <img src={product.imagen_url} alt="" /> : <Package size={20} />}
+                                </div>
+                                <div className="product-info-small">
+                                    <span className="product-name-small">{product.nombre}</span>
+                                    <span className="badge-small">{product.categorias?.nombre}</span>
+                                </div>
+                                <div className="product-actions-small">
+                                    <button onClick={() => handleEdit(product)} className="action-btn edit"><Edit size={18} /></button>
+                                    <button onClick={() => handleDelete(product.id)} className="action-btn delete"><Trash2 size={18} /></button>
+                                </div>
+                            </div>
+                            <div className="product-card-body">
+                                <p className="product-desc-small">{product.descripcion || 'Sin descripción'}</p>
+                                <div className="product-price-small">${product.precio}</div>
+                            </div>
+                        </div>
+                    ))
+                ) : (
+                    <div className="empty-state">
+                        <p>No hay productos registrados.</p>
+                    </div>
+                )}
             </div>
         </div>
     )
@@ -376,9 +445,10 @@ const AdminDashboard = ({ initialView = 'sales', mobileEmbedded = false }) => {
                 )}
 
                 <div className="content-wrapper">
+                    {activeView === 'grid_menu' && renderGridMenu()}
                     {activeView === 'dashboard' && renderDashboard()}
                     {activeView === 'orders' && renderOrders()}
-                    {activeView === 'sales' && renderSales()}
+                    {/* Sales View removed as redundant */}
                     {activeView === 'products' && renderProducts()}
                     {activeView === 'recipes' && renderRecipes()}
                     {activeView === 'inventory' && renderInventory()}

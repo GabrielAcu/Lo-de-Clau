@@ -10,7 +10,7 @@ const AdminSidebar = ({ activeView, setActiveView, isOpen, onClose }) => {
     const menuItems = [
         { id: 'dashboard', label: 'Panel Principal', icon: LayoutDashboard },
         { id: 'orders', label: 'Pedidos', icon: ShoppingBag },
-        { id: 'sales', label: 'Ventas', icon: Receipt },
+        // { id: 'sales', label: 'Ventas', icon: Receipt }, // Removed as redundant
         { id: 'products', label: 'Productos', icon: Package },
         { id: 'recipes', label: 'Recetas', icon: ChefHat },
         { id: 'inventory', label: 'Inventario', icon: Warehouse },

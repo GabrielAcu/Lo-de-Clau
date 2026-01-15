@@ -142,44 +142,82 @@ const PurchaseManager = () => {
             <div className="purchases-table-container">
                 <h3>Compras Recientes</h3>
                 {purchases.length > 0 ? (
-                    <table className="purchases-table">
-                        <thead>
-                            <tr>
-                                <th>Fecha</th>
-                                <th>Ingrediente</th>
-                                <th>Cantidad</th>
-                                <th>Costo Total</th>
-                                <th>Costo Unitario</th>
-                                <th>Proveedor</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {purchases.map(purchase => (
-                                <tr key={purchase.id}>
-                                    <td>{new Date(purchase.fecha).toLocaleDateString()}</td>
-                                    <td>
-                                        <strong>{purchase.insumos?.nombre}</strong>
-                                    </td>
-                                    <td>{purchase.cantidad} {purchase.insumos?.unidad}</td>
-                                    <td className="cost-total">${purchase.costo_total.toFixed(2)}</td>
-                                    <td className="cost-unit">
-                                        ${purchase.costo_unitario.toFixed(2)}/{purchase.insumos?.unidad}
-                                    </td>
-                                    <td>{purchase.proveedor || '-'}</td>
-                                    <td>
-                                        <button
-                                            className="btn-delete-small"
-                                            onClick={() => handleDelete(purchase.id)}
-                                            title="Eliminar registro"
-                                        >
-                                            🗑️
-                                        </button>
-                                    </td>
+                    <>
+                        <table className="purchases-table desktop-only-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Ingrediente</th>
+                                    <th>Cantidad</th>
+                                    <th>Costo Total</th>
+                                    <th>Costo Unitario</th>
+                                    <th>Proveedor</th>
+                                    <th>Acciones</th>
                                 </tr>
+                            </thead>
+                            <tbody>
+                                {purchases.map(purchase => (
+                                    <tr key={purchase.id}>
+                                        <td>{new Date(purchase.fecha).toLocaleDateString()}</td>
+                                        <td>
+                                            <strong>{purchase.insumos?.nombre}</strong>
+                                        </td>
+                                        <td>{purchase.cantidad} {purchase.insumos?.unidad}</td>
+                                        <td className="cost-total">${purchase.costo_total.toFixed(2)}</td>
+                                        <td className="cost-unit">
+                                            ${purchase.costo_unitario.toFixed(2)}/{purchase.insumos?.unidad}
+                                        </td>
+                                        <td>{purchase.proveedor || '-'}</td>
+                                        <td>
+                                            <button
+                                                className="btn-delete-small"
+                                                onClick={() => handleDelete(purchase.id)}
+                                                title="Eliminar registro"
+                                            >
+                                                🗑️
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+
+                        {/* Mobile Card View */}
+                        <div className="mobile-purchases-list">
+                            {purchases.map(purchase => (
+                                <div key={purchase.id} className="mobile-purchase-card">
+                                    <div className="purchase-card-header">
+                                        <div className="purchase-ingredient">
+                                            <strong>{purchase.insumos?.nombre}</strong>
+                                            <span className="purchase-date">{new Date(purchase.fecha).toLocaleDateString()}</span>
+                                        </div>
+                                        <div className="purchase-total">
+                                            ${purchase.costo_total.toFixed(2)}
+                                        </div>
+                                    </div>
+                                    <div className="purchase-card-body">
+                                        <div className="purchase-details">
+                                            <span>Cant: {purchase.cantidad} {purchase.insumos?.unidad}</span>
+                                            <span>Unit: ${purchase.costo_unitario.toFixed(2)}</span>
+                                        </div>
+                                        {purchase.proveedor && (
+                                            <div className="purchase-provider">
+                                                Pro: {purchase.proveedor}
+                                            </div>
+                                        )}
+                                        <div className="purchase-actions">
+                                            <button
+                                                className="btn-delete-mobile"
+                                                onClick={() => handleDelete(purchase.id)}
+                                            >
+                                                Eliminar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
                             ))}
-                        </tbody>
-                    </table>
+                        </div>
+                    </>
                 ) : (
                     <div className="empty-state">
                         <p>📦 No hay compras registradas</p>

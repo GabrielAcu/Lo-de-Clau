@@ -160,55 +160,95 @@ const RecipeManager = () => {
                         <>
                             <div className="recipe-header">
                                 <h3>Receta: {selectedProduct.nombre}</h3>
-                                <button
-                                    className="btn-add"
-                                    onClick={() => setShowAddModal(true)}
-                                >
-                                    + Agregar Ingrediente
-                                </button>
+                                {recipe.length > 0 && (
+                                    <button
+                                        className="btn-primary"
+                                        onClick={() => setShowAddModal(true)}
+                                    >
+                                        <span>+ Agregar Ingrediente</span>
+                                    </button>
+                                )}
                             </div>
 
                             {recipe.length > 0 ? (
                                 <>
-                                    <table className="recipe-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Ingrediente</th>
-                                                <th>Cantidad</th>
-                                                <th>Costo Unit.</th>
-                                                <th>Subtotal</th>
-                                                <th>Acciones</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {recipe.map(item => (
-                                                <tr key={item.id}>
-                                                    <td>{item.insumos?.nombre}</td>
-                                                    <td>{item.cantidad} {item.insumos?.unidad}</td>
-                                                    <td>${item.insumos?.costo_unitario?.toFixed(2)}</td>
-                                                    <td className="subtotal">
-                                                        ${(item.cantidad * (item.insumos?.costo_unitario || 0)).toFixed(2)}
-                                                    </td>
-                                                    <td>
-                                                        <button
-                                                            className="btn-delete"
-                                                            onClick={() => handleDeleteIngredient(item.id)}
-                                                        >
-                                                            🗑️
-                                                        </button>
+                                    {/* Desktop Table View */}
+                                    <div className="desktop-only-table">
+                                        <table className="recipe-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Ingrediente</th>
+                                                    <th>Cantidad</th>
+                                                    <th>Costo Unit.</th>
+                                                    <th>Subtotal</th>
+                                                    <th>Acciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {recipe.map(item => (
+                                                    <tr key={item.id}>
+                                                        <td>{item.insumos?.nombre}</td>
+                                                        <td>{item.cantidad} {item.insumos?.unidad}</td>
+                                                        <td>${item.insumos?.costo_unitario?.toFixed(2)}</td>
+                                                        <td className="subtotal">
+                                                            ${(item.cantidad * (item.insumos?.costo_unitario || 0)).toFixed(2)}
+                                                        </td>
+                                                        <td>
+                                                            <button
+                                                                className="btn-delete"
+                                                                onClick={() => handleDeleteIngredient(item.id)}
+                                                            >
+                                                                🗑️
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                            <tfoot>
+                                                <tr className="total-row">
+                                                    <td colSpan="3"><strong>Costo Total de Producción:</strong></td>
+                                                    <td className="total-cost" colSpan="2">
+                                                        <strong>${calculateTotalCost().toFixed(2)}</strong>
                                                     </td>
                                                 </tr>
-                                            ))}
-                                        </tbody>
-                                        <tfoot>
-                                            <tr className="total-row">
-                                                <td colSpan="3"><strong>Costo Total de Producción:</strong></td>
-                                                <td className="total-cost" colSpan="2">
-                                                    <strong>${calculateTotalCost().toFixed(2)}</strong>
-                                                </td>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+
+                                    {/* Mobile Card View */}
+                                    <div className="mobile-recipe-list">
+                                        {recipe.map(item => (
+                                            <div key={item.id} className="mobile-recipe-card">
+                                                <div className="recipe-card-header">
+                                                    <span className="ingredient-name">{item.insumos?.nombre}</span>
+                                                    <button
+                                                        className="btn-delete-small"
+                                                        onClick={() => handleDeleteIngredient(item.id)}
+                                                    >
+                                                        🗑️
+                                                    </button>
+                                                </div>
+                                                <div className="recipe-card-content">
+                                                    <div className="recipe-info-row">
+                                                        <span>Cantidad:</span>
+                                                        <strong>{item.cantidad} {item.insumos?.unidad}</strong>
+                                                    </div>
+                                                    <div className="recipe-info-row">
+                                                        <span>Costo Unit:</span>
+                                                        <span>${item.insumos?.costo_unitario?.toFixed(2)}</span>
+                                                    </div>
+                                                    <div className="recipe-info-row highlight-subtotal">
+                                                        <span>Subtotal:</span>
+                                                        <strong>${(item.cantidad * (item.insumos?.costo_unitario || 0)).toFixed(2)}</strong>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                        <div className="mobile-total-box">
+                                            <span>Costo Total de Producción:</span>
+                                            <strong>${calculateTotalCost().toFixed(2)}</strong>
+                                        </div>
+                                    </div>
 
                                     <div className="cost-summary">
                                         <div className="summary-item">

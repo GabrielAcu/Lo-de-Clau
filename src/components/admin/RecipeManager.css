@@ -95,20 +95,7 @@
     font-size: 1.5rem;
 }
 
-.btn-add {
-    padding: 10px 20px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform 0.2s;
-}
-
-.btn-add:hover {
-    transform: translateY(-2px);
-}
+/* btn-add removed in favor of btn-primary */
 
 .recipe-table {
     width: 100%;
@@ -229,6 +216,10 @@
     font-weight: 600;
     cursor: pointer;
     transition: transform 0.2s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
 }
 
 .btn-primary:hover {
@@ -334,11 +325,128 @@
 }
 
 @media (max-width: 992px) {
+    .recipe-manager {
+        padding: 15px;
+    }
+
     .recipe-layout {
         grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .recipe-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .recipe-header h3 {
+        font-size: 1.3rem;
+    }
+
+    .btn-primary {
+        width: 100%;
+        padding: 12px;
+        margin-top: 5px;
+    }
+
+    /* Dual Display Visibility */
+    .desktop-only-table {
+        display: none !important;
+    }
+
+    .mobile-recipe-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .mobile-recipe-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .recipe-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        padding-bottom: 8px;
+    }
+
+    .ingredient-name {
+        font-weight: 600;
+        color: white;
+        font-size: 1.1rem;
+    }
+
+    .btn-delete-small {
+        background: rgba(220, 53, 69, 0.2);
+        border: none;
+        padding: 6px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .recipe-card-content {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .recipe-info-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.95rem;
+        color: #ccc;
+    }
+
+    .highlight-subtotal {
+        margin-top: 4px;
+        padding-top: 8px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.1);
+        color: #4CAF50;
+    }
+
+    .highlight-subtotal strong {
+        font-size: 1.1rem;
+    }
+
+    .mobile-total-box {
+        background: rgba(102, 126, 234, 0.15);
+        border: 1px solid rgba(102, 126, 234, 0.3);
+        border-radius: 8px;
+        padding: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: white;
+    }
+
+    .mobile-total-box strong {
+        color: #667eea;
+        font-size: 1.25rem;
     }
 
     .cost-summary {
         grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .summary-item {
+        padding: 10px;
+    }
+}
+
+/* Hide mobile list on desktop */
+@media (min-width: 993px) {
+    .mobile-recipe-list {
+        display: none !important;
     }
 }

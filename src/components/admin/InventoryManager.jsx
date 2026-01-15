@@ -213,7 +213,7 @@ const InventoryManager = () => {
             {/* Tabla de inventario */}
             <div className="inventory-table-container">
                 <h3>Inventario Completo</h3>
-                <table className="inventory-table">
+                <table className="inventory-table desktop-only-table">
                     <thead>
                         <tr>
                             <th>Estado</th>
@@ -307,6 +307,62 @@ const InventoryManager = () => {
                         </tr>
                     </tfoot>
                 </table>
+
+                {/* Mobile Inventory Cards */}
+                <div className="mobile-inventory-list">
+                    {ingredients.map(ingredient => {
+                        const status = getStockStatus(ingredient);
+                        const isEditing = editingId === ingredient.id;
+
+                        return (
+                            <div key={ingredient.id} className={`mobile-inventory-card status-${status}`}>
+                                <div className="mobile-card-header">
+                                    <div className="mobile-card-title">
+                                        <strong>{ingredient.nombre}</strong>
+                                        <span className={`status-badge ${status}`} style={{ fontSize: '0.7rem' }}>
+                                            {getStockStatusText(status)}
+                                        </span>
+                                    </div>
+                                    {isEditing ? (
+                                        <div className="edit-actions">
+                                            <button className="btn-save-small" onClick={() => handleSaveStock(ingredient.id)}>✓</button>
+                                            <button className="btn-cancel-small" onClick={handleCancelEdit}>✕</button>
+                                        </div>
+                                    ) : (
+                                        <button className="btn-edit-small" onClick={() => handleEditStock(ingredient)}>✏️</button>
+                                    )}
+                                </div>
+
+                                <div className="mobile-card-body">
+                                    {isEditing ? (
+                                        <div className="edit-stock-input mobile-edit">
+                                            <input
+                                                type="number"
+                                                step="0.01"
+                                                value={editStock}
+                                                onChange={(e) => setEditStock(e.target.value)}
+                                                autoFocus
+                                            />
+                                            <span className="unit">{ingredient.unidad}</span>
+                                        </div>
+                                    ) : (
+                                        <div className="mobile-stock-info">
+                                            <span className="stock-value large">
+                                                {ingredient.stock_actual} <small>{ingredient.unidad}</small>
+                                            </span>
+                                            <span className="stock-min">Min: {ingredient.stock_minimo}</span>
+                                        </div>
+                                    )}
+
+                                    <div className="mobile-card-footer">
+                                        <span>Costo: ${ingredient.costo_unitario?.toFixed(2)}</span>
+                                        {ingredient.proveedor && <span>Pro: {ingredient.proveedor}</span>}
+                                    </div>
+                                </div>
+                            </div>
+                        )
+                    })}
+                </div>
             </div>
 
             <div className="info-section">

@@ -15,8 +15,8 @@ const POSPage = () => {
     const [products, setProducts] = useState([]);
     const [cart, setCart] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [showAdminPanel, setShowAdminPanel] = useState(false);
-    const [activeTab, setActiveTab] = useState('sales'); // sales, orders, inventory
+    // const [showAdminPanel, setShowAdminPanel] = useState(false); // Removed in favor of activeTab='admin'
+    const [activeTab, setActiveTab] = useState('sales'); // sales, orders, inventory, admin
     const [todaySales, setTodaySales] = useState(0);
     const [customerInfo, setCustomerInfo] = useState({
         nombre: '',
@@ -177,7 +177,7 @@ const POSPage = () => {
                         <User size={20} />
                         <span>{user?.email}</span>
                     </div>
-                    <button className="btn-admin" onClick={() => setShowAdminPanel(true)}>
+                    <button className="btn-admin" onClick={() => setActiveTab('admin')}>
                         <Settings size={20} />
                         <span>Administración</span>
                     </button>
@@ -191,7 +191,11 @@ const POSPage = () => {
             <div className={`pos-main ${activeTab !== 'sales' ? 'mobile-hidden' : ''}`}>
                 {/* Products Grid */}
                 <div className="pos-products">
-                    <h2>Productos</h2>
+                    <div className="mobile-header mobile-only">
+                        <h2 style={{ fontSize: '1.5rem', margin: 0 }}>🍕 Ventas</h2>
+                    </div>
+
+                    <h2 className="desktop-only">Productos</h2>
                     <div className="products-grid">
                         {products.map(product => (
                             <div
@@ -215,17 +219,20 @@ const POSPage = () => {
                             <div className="cart-items">
                                 {cart.map(item => (
                                     <div key={item.id} className="cart-item">
-                                        <div className="item-details">
+                                        <div className="item-main-info">
                                             <div className="item-name">{item.nombre}</div>
-                                            <div className="item-price">${item.precio} c/u</div>
+                                            <div className="item-unit-price">${item.precio} c/u</div>
                                         </div>
-                                        <div className="item-quantity">
-                                            <button onClick={() => updateQuantity(item.id, item.cantidad - 1)}>−</button>
-                                            <span>{item.cantidad}</span>
-                                            <button onClick={() => updateQuantity(item.id, item.cantidad + 1)}>+</button>
-                                        </div>
-                                        <div className="item-total">
-                                            ${(item.precio * item.cantidad).toFixed(2)}
+
+                                        <div className="item-controls">
+                                            <div className="item-quantity">
+                                                <button onClick={() => updateQuantity(item.id, item.cantidad - 1)}>−</button>
+                                                <span>{item.cantidad}</span>
+                                                <button onClick={() => updateQuantity(item.id, item.cantidad + 1)}>+</button>
+                                            </div>
+                                            <div className="item-total">
+                                                ${(item.precio * item.cantidad).toFixed(2)}
+                                            </div>
                                         </div>
                                     </div>
                                 ))}
@@ -309,28 +316,23 @@ const POSPage = () => {
                         <InventoryManager />
                     </div>
                 )}
+
+                {activeTab === 'admin' && (
+                    <div className="mobile-view-content fade-in">
+                        {/* Header is handled inside AdminDashboard for embedded mode if needed, 
+                            but we can add a wrapper header here for consistency */}
+                        <AdminDashboard initialView="grid_menu" mobileEmbedded={true} />
+                    </div>
+                )}
             </div>
 
             {/* Mobile Bottom Navigation */}
             <MobileBottomNav
                 activeTab={activeTab}
                 onTabChange={setActiveTab}
-                onOpenMenu={() => setShowAdminPanel(true)}
+                onOpenMenu={() => setActiveTab('admin')}
             />
-
-            {/* Admin Panel Modal */}
-            {
-                showAdminPanel && (
-                    <div className="admin-modal-overlay" onClick={() => setShowAdminPanel(false)}>
-                        <div className="admin-modal-content" onClick={(e) => e.stopPropagation()}>
-                            <button className="close-admin" onClick={() => setShowAdminPanel(false)}>
-                                ✕ Cerrar Panel de Administración
-                            </button>
-                            <AdminDashboard />
-                        </div>
-                    </div>
-                )
-            }
+            {/* Admin Modal Removed */}
         </div >
     );
 };
