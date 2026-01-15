@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react'
 import AdminSidebar from '../components/AdminSidebar'
 import { supabase } from '../lib/supabase'
 import { Plus, Edit, Trash2, X, Upload, TrendingUp, Package, ShoppingBag } from 'lucide-react'
+import PricingCalculator from '../components/admin/PricingCalculator'
+import CategoryManager from '../components/admin/CategoryManager'
 
 const AdminDashboard = () => {
     const [activeView, setActiveView] = useState('dashboard')
@@ -211,6 +213,63 @@ const AdminDashboard = () => {
         </div>
     )
 
+    const renderPricing = () => (
+        <div className="fade-in">
+            <div className="admin-header-actions">
+                <h2>Calculadora de Precios</h2>
+            </div>
+            <div className="pricing-section">
+                <p className="section-description">
+                    Selecciona un producto para calcular su precio sugerido basado en los costos de insumos.
+                </p>
+                {products.length > 0 ? (
+                    <div className="product-selector">
+                        <label>Selecciona un producto:</label>
+                        <select
+                            onChange={(e) => {
+                                const productId = e.target.value;
+                                if (productId) {
+                                    const selectedProduct = products.find(p => p.id === parseInt(productId));
+                                    if (selectedProduct) {
+                                        setEditingProduct(selectedProduct);
+                                    }
+                                }
+                            }}
+                            className="product-select"
+                        >
+                            <option value="">-- Selecciona un producto --</option>
+                            {products.map(product => (
+                                <option key={product.id} value={product.id}>
+                                    {product.nombre} - ${product.precio}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                ) : (
+                    <p>No hay productos disponibles. Crea productos primero.</p>
+                )}
+
+                {editingProduct && (
+                    <div className="pricing-calculator-wrapper">
+                        <PricingCalculator
+                            productId={editingProduct.id}
+                            onPriceUpdate={() => {
+                                fetchData();
+                                setEditingProduct(null);
+                            }}
+                        />
+                    </div>
+                )}
+            </div>
+        </div>
+    )
+
+    const renderCategories = () => (
+        <div className="fade-in">
+            <CategoryManager />
+        </div>
+    )
+
     return (
         <div className="admin-layout">
             <AdminSidebar activeView={activeView} setActiveView={setActiveView} />
@@ -224,6 +283,8 @@ const AdminDashboard = () => {
                     {activeView === 'dashboard' && renderDashboard()}
                     {activeView === 'orders' && renderOrders()}
                     {activeView === 'products' && renderProducts()}
+                    {activeView === 'pricing' && renderPricing()}
+                    {activeView === 'categories' && renderCategories()}
                     {activeView === 'menu' && renderMenu()}
                 </div>
             </main>
