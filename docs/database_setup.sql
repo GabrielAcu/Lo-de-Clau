@@ -1,35 +1,18 @@
 -- ============================================
--- SISTEMA DE GESTIÓN INTEGRAL PARA PIZZERÍA
--- Script de creación de base de datos
+-- VERIFICACIÓN Y AJUSTE DE ESTRUCTURA EXISTENTE
+-- Ejecutar PRIMERO este script para adaptar las tablas existentes
 -- ============================================
 
--- ============================================
--- 1. TABLA: categorias
--- Gestión de categorías de productos con activación progresiva
--- ============================================
-CREATE TABLE IF NOT EXISTS categorias (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  nombre VARCHAR(100) NOT NULL UNIQUE,
-  descripcion TEXT,
-  icono VARCHAR(50),
-  activa BOOLEAN DEFAULT false,
-  orden INTEGER DEFAULT 0,
-  created_at TIMESTAMP DEFAULT NOW(),
-  updated_at TIMESTAMP DEFAULT NOW()
-);
+-- 1. Verificar y agregar columnas faltantes a categorias
+ALTER TABLE categorias 
+  ADD COLUMN IF NOT EXISTS activa BOOLEAN DEFAULT false,
+  ADD COLUMN IF NOT EXISTS orden INTEGER DEFAULT 0;
 
--- Insertar categorías iniciales
-INSERT INTO categorias (nombre, descripcion, icono, activa, orden) VALUES
-  ('Pizzas', 'Pizzas artesanales', '🍕', true, 1),
-  ('Empanadas', 'Empanadas caseras', '🥟', false, 2),
-  ('Bebidas', 'Bebidas frías y calientes', '🥤', false, 3),
-  ('Postres', 'Postres caseros', '🍰', false, 4)
-ON CONFLICT (nombre) DO NOTHING;
+-- Activar solo Pizzas
+UPDATE categorias SET activa = true WHERE nombre = 'Pizzas';
+UPDATE categorias SET activa = false WHERE nombre != 'Pizzas';
 
--- ============================================
--- 2. TABLA: productos (modificación)
--- Agregar campos para sistema de precios inteligente
--- ============================================
+-- 2. Verificar y agregar columnas a productos
 ALTER TABLE productos 
   ADD COLUMN IF NOT EXISTS costo_produccion DECIMAL(10,2) DEFAULT 0,
   ADD COLUMN IF NOT EXISTS margen_ganancia DECIMAL(5,2) DEFAULT 60,
@@ -37,12 +20,11 @@ ALTER TABLE productos
 
 -- ============================================
 -- 3. TABLA: insumos
--- Control de inventario de ingredientes
 -- ============================================
 CREATE TABLE IF NOT EXISTS insumos (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   nombre VARCHAR(100) NOT NULL,
-  unidad VARCHAR(20) NOT NULL, -- kg, litros, unidades
+  unidad VARCHAR(20) NOT NULL,
   stock_actual DECIMAL(10,2) NOT NULL DEFAULT 0,
   stock_minimo DECIMAL(10,2) NOT NULL,
   costo_unitario DECIMAL(10,2),
@@ -68,7 +50,6 @@ ON CONFLICT DO NOTHING;
 
 -- ============================================
 -- 4. TABLA: recetas
--- Relación producto-insumos con cantidades
 -- ============================================
 CREATE TABLE IF NOT EXISTS recetas (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -81,7 +62,6 @@ CREATE TABLE IF NOT EXISTS recetas (
 
 -- ============================================
 -- 5. TABLA: gastos
--- Registro de gastos operativos
 -- ============================================
 CREATE TABLE IF NOT EXISTS gastos (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -95,13 +75,11 @@ CREATE TABLE IF NOT EXISTS gastos (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
--- Índice para búsquedas por fecha
 CREATE INDEX IF NOT EXISTS idx_gastos_fecha ON gastos(fecha DESC);
 CREATE INDEX IF NOT EXISTS idx_gastos_categoria ON gastos(categoria);
 
 -- ============================================
 -- 6. TABLA: compras
--- Registro de compras de insumos
 -- ============================================
 CREATE TABLE IF NOT EXISTS compras (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -116,12 +94,10 @@ CREATE TABLE IF NOT EXISTS compras (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
--- Índice para búsquedas por fecha
 CREATE INDEX IF NOT EXISTS idx_compras_fecha ON compras(fecha DESC);
 
 -- ============================================
 -- 7. TABLA: ventas
--- Registro de ventas realizadas
 -- ============================================
 CREATE TABLE IF NOT EXISTS ventas (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -136,12 +112,10 @@ CREATE TABLE IF NOT EXISTS ventas (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
--- Índice para búsquedas por fecha
 CREATE INDEX IF NOT EXISTS idx_ventas_fecha ON ventas(fecha DESC);
 
 -- ============================================
 -- 8. TABLA: detalle_ventas
--- Detalle de productos vendidos en cada venta
 -- ============================================
 CREATE TABLE IF NOT EXISTS detalle_ventas (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -157,7 +131,7 @@ CREATE TABLE IF NOT EXISTS detalle_ventas (
 -- FUNCIONES Y TRIGGERS
 -- ============================================
 
--- Función para actualizar updated_at automáticamente
+-- Función para actualizar updated_at
 CREATE OR REPLACE FUNCTION update_updated_at_column()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -165,13 +139,6 @@ BEGIN
     RETURN NEW;
 END;
 $$ language 'plpgsql';
-
--- Trigger para categorias
-DROP TRIGGER IF EXISTS update_categorias_updated_at ON categorias;
-CREATE TRIGGER update_categorias_updated_at 
-  BEFORE UPDATE ON categorias 
-  FOR EACH ROW 
-  EXECUTE FUNCTION update_updated_at_column();
 
 -- Trigger para insumos
 DROP TRIGGER IF EXISTS update_insumos_updated_at ON insumos;
@@ -182,7 +149,6 @@ CREATE TRIGGER update_insumos_updated_at
 
 -- ============================================
 -- FUNCIÓN: Calcular costo de producción
--- Calcula automáticamente el costo basado en receta
 -- ============================================
 CREATE OR REPLACE FUNCTION calcular_costo_produccion(p_producto_id UUID)
 RETURNS DECIMAL AS $$
@@ -201,18 +167,20 @@ $$ LANGUAGE plpgsql;
 
 -- ============================================
 -- FUNCIÓN: Calcular precio sugerido
--- Calcula precio con margen mínimo del 60%
 -- ============================================
 CREATE OR REPLACE FUNCTION calcular_precio_sugerido(p_costo DECIMAL, p_margen DECIMAL DEFAULT 60)
 RETURNS DECIMAL AS $$
 DECLARE
   v_precio DECIMAL(10,2);
 BEGIN
+  IF p_costo = 0 THEN
+    RETURN 0;
+  END IF;
+  
   -- Precio = Costo / (1 - Margen/100)
-  -- Ejemplo: $850 / (1 - 0.60) = $850 / 0.40 = $2,125
   v_precio := p_costo / (1 - (p_margen / 100));
   
-  -- Redondear a múltiplo de 50 para "precio lindo"
+  -- Redondear a múltiplo de 50
   v_precio := CEIL(v_precio / 50) * 50;
   
   RETURN v_precio;
@@ -221,12 +189,10 @@ $$ LANGUAGE plpgsql;
 
 -- ============================================
 -- FUNCIÓN: Descontar stock al vender
--- Descuenta automáticamente insumos según receta
 -- ============================================
 CREATE OR REPLACE FUNCTION descontar_stock_venta()
 RETURNS TRIGGER AS $$
 BEGIN
-  -- Descontar stock de cada insumo según la receta
   UPDATE insumos i
   SET stock_actual = stock_actual - (r.cantidad * NEW.cantidad)
   FROM recetas r
@@ -237,7 +203,6 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- Trigger para descontar stock automáticamente
 DROP TRIGGER IF EXISTS trigger_descontar_stock ON detalle_ventas;
 CREATE TRIGGER trigger_descontar_stock
   AFTER INSERT ON detalle_ventas
@@ -246,7 +211,6 @@ CREATE TRIGGER trigger_descontar_stock
 
 -- ============================================
 -- FUNCIÓN: Actualizar stock al comprar
--- Suma stock automáticamente al registrar compra
 -- ============================================
 CREATE OR REPLACE FUNCTION actualizar_stock_compra()
 RETURNS TRIGGER AS $$
@@ -272,7 +236,6 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- Trigger para actualizar stock y registrar gasto
 DROP TRIGGER IF EXISTS trigger_actualizar_stock_compra ON compras;
 CREATE TRIGGER trigger_actualizar_stock_compra
   AFTER INSERT ON compras
@@ -283,7 +246,6 @@ CREATE TRIGGER trigger_actualizar_stock_compra
 -- POLÍTICAS DE SEGURIDAD (RLS)
 -- ============================================
 
--- Habilitar RLS en todas las tablas
 ALTER TABLE categorias ENABLE ROW LEVEL SECURITY;
 ALTER TABLE insumos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE recetas ENABLE ROW LEVEL SECURITY;
@@ -292,29 +254,37 @@ ALTER TABLE compras ENABLE ROW LEVEL SECURITY;
 ALTER TABLE ventas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE detalle_ventas ENABLE ROW LEVEL SECURITY;
 
--- Políticas: Permitir lectura pública de categorías activas
+-- Políticas para categorías activas (lectura pública)
+DROP POLICY IF EXISTS "Categorías activas son públicas" ON categorias;
 CREATE POLICY "Categorías activas son públicas" ON categorias
   FOR SELECT USING (activa = true);
 
--- Políticas: Admin tiene acceso completo
+-- Políticas admin (requiere autenticación)
+DROP POLICY IF EXISTS "Admin acceso completo categorias" ON categorias;
 CREATE POLICY "Admin acceso completo categorias" ON categorias
   FOR ALL USING (auth.role() = 'authenticated');
 
+DROP POLICY IF EXISTS "Admin acceso completo insumos" ON insumos;
 CREATE POLICY "Admin acceso completo insumos" ON insumos
   FOR ALL USING (auth.role() = 'authenticated');
 
+DROP POLICY IF EXISTS "Admin acceso completo recetas" ON recetas;
 CREATE POLICY "Admin acceso completo recetas" ON recetas
   FOR ALL USING (auth.role() = 'authenticated');
 
+DROP POLICY IF EXISTS "Admin acceso completo gastos" ON gastos;
 CREATE POLICY "Admin acceso completo gastos" ON gastos
   FOR ALL USING (auth.role() = 'authenticated');
 
+DROP POLICY IF EXISTS "Admin acceso completo compras" ON compras;
 CREATE POLICY "Admin acceso completo compras" ON compras
   FOR ALL USING (auth.role() = 'authenticated');
 
+DROP POLICY IF EXISTS "Admin acceso completo ventas" ON ventas;
 CREATE POLICY "Admin acceso completo ventas" ON ventas
   FOR ALL USING (auth.role() = 'authenticated');
 
+DROP POLICY IF EXISTS "Admin acceso completo detalle_ventas" ON detalle_ventas;
 CREATE POLICY "Admin acceso completo detalle_ventas" ON detalle_ventas
   FOR ALL USING (auth.role() = 'authenticated');
 
@@ -322,7 +292,6 @@ CREATE POLICY "Admin acceso completo detalle_ventas" ON detalle_ventas
 -- VISTAS ÚTILES
 -- ============================================
 
--- Vista: Productos con costo calculado
 CREATE OR REPLACE VIEW v_productos_con_costo AS
 SELECT 
   p.*,
@@ -334,7 +303,6 @@ SELECT
   END as margen_real
 FROM productos p;
 
--- Vista: Insumos con alertas de stock
 CREATE OR REPLACE VIEW v_insumos_alertas AS
 SELECT 
   i.*,
@@ -347,7 +315,6 @@ SELECT
 FROM insumos i
 WHERE stock_actual < stock_minimo;
 
--- Vista: Resumen financiero del mes
 CREATE OR REPLACE VIEW v_resumen_financiero_mes AS
 SELECT 
   DATE_TRUNC('month', CURRENT_DATE) as mes,
@@ -358,7 +325,5 @@ FROM ventas v
 WHERE DATE_TRUNC('month', v.fecha) = DATE_TRUNC('month', CURRENT_DATE);
 
 -- ============================================
--- SCRIPT COMPLETADO
--- ============================================
--- Ejecutar este script en el SQL Editor de Supabase
+-- ✅ SCRIPT COMPLETADO
 -- ============================================
