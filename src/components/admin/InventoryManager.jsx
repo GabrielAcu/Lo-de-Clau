@@ -1,0 +1,429 @@
+import { useState, useEffect } from 'react';
+import { supabase } from '../../lib/supabase';
+import './InventoryManager.css';
+
+const InventoryManager = () => {
+    const [ingredients, setIngredients] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [editingId, setEditingId] = useState(null);
+    const [editStock, setEditStock] = useState('');
+    const [showAddModal, setShowAddModal] = useState(false);
+    const [newIngredient, setNewIngredient] = useState({
+        nombre: '',
+        unidad: 'kg',
+        stock_actual: '',
+        stock_minimo: '',
+        costo_unitario: '',
+        proveedor: ''
+    });
+
+    useEffect(() => {
+        loadIngredients();
+    }, []);
+
+    const loadIngredients = async () => {
+        try {
+            setLoading(true);
+
+            const { data, error } = await supabase
+                .from('insumos')
+                .select('*')
+                .order('nombre');
+
+            if (error) throw error;
+            setIngredients(data || []);
+        } catch (error) {
+            console.error('Error loading ingredients:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleEditStock = (ingredient) => {
+        setEditingId(ingredient.id);
+        setEditStock(ingredient.stock_actual.toString());
+    };
+
+    const handleSaveStock = async (ingredientId) => {
+        try {
+            const newStock = parseFloat(editStock);
+
+            if (isNaN(newStock) || newStock < 0) {
+                alert('Por favor ingresa un valor válido');
+                return;
+            }
+
+            const { error } = await supabase
+                .from('insumos')
+                .update({
+                    stock_actual: newStock,
+                    updated_at: new Date().toISOString()
+                })
+                .eq('id', ingredientId);
+
+            if (error) throw error;
+
+            alert('✅ Stock actualizado correctamente');
+            setEditingId(null);
+            setEditStock('');
+            loadIngredients();
+        } catch (error) {
+            console.error('Error updating stock:', error);
+            alert('❌ Error al actualizar el stock');
+        }
+    };
+
+    const handleCancelEdit = () => {
+        setEditingId(null);
+        setEditStock('');
+    };
+
+    const handleAddIngredient = async (e) => {
+        e.preventDefault();
+
+        if (!newIngredient.nombre || !newIngredient.unidad || !newIngredient.stock_minimo) {
+            alert('Por favor completa los campos obligatorios');
+            return;
+        }
+
+        try {
+            const { error } = await supabase
+                .from('insumos')
+                .insert({
+                    nombre: newIngredient.nombre,
+                    unidad: newIngredient.unidad,
+                    stock_actual: parseFloat(newIngredient.stock_actual) || 0,
+                    stock_minimo: parseFloat(newIngredient.stock_minimo),
+                    costo_unitario: parseFloat(newIngredient.costo_unitario) || 0,
+                    proveedor: newIngredient.proveedor || null
+                });
+
+            if (error) throw error;
+
+            alert('✅ Ingrediente agregado correctamente');
+            setShowAddModal(false);
+            setNewIngredient({
+                nombre: '',
+                unidad: 'kg',
+                stock_actual: '',
+                stock_minimo: '',
+                costo_unitario: '',
+                proveedor: ''
+            });
+            loadIngredients();
+        } catch (error) {
+            console.error('Error adding ingredient:', error);
+            alert('❌ Error al agregar ingrediente: ' + error.message);
+        }
+    };
+
+    const getStockStatus = (ingredient) => {
+        const { stock_actual, stock_minimo } = ingredient;
+
+        if (stock_actual <= 0) return 'critical';
+        if (stock_actual < stock_minimo * 0.5) return 'critical';
+        if (stock_actual < stock_minimo) return 'low';
+        return 'ok';
+    };
+
+    const getStockStatusText = (status) => {
+        switch (status) {
+            case 'critical': return '🔴 CRÍTICO';
+            case 'low': return '🟡 BAJO';
+            case 'ok': return '🟢 OK';
+            default: return '';
+        }
+    };
+
+    const getReorderQuantity = (ingredient) => {
+        const needed = ingredient.stock_minimo - ingredient.stock_actual;
+        return needed > 0 ? needed : 0;
+    };
+
+    if (loading) {
+        return <div className="inventory-manager loading">Cargando inventario...</div>;
+    }
+
+    const criticalItems = ingredients.filter(i => getStockStatus(i) === 'critical');
+    const lowItems = ingredients.filter(i => getStockStatus(i) === 'low');
+
+    return (
+        <div className="inventory-manager">
+            <div className="manager-header">
+                <div>
+                    <h2>Gestión de Inventario</h2>
+                    <p className="subtitle">Controla el stock de tus ingredientes y recibe alertas automáticas</p>
+                </div>
+                <button className="btn-new-ingredient" onClick={() => setShowAddModal(true)}>
+                    + Nuevo Ingrediente
+                </button>
+            </div>
+
+            {/* Alertas de stock */}
+            {(criticalItems.length > 0 || lowItems.length > 0) && (
+                <div className="alerts-section">
+                    {criticalItems.length > 0 && (
+                        <div className="alert alert-critical">
+                            <div className="alert-header">
+                                <span className="alert-icon">🔴</span>
+                                <strong>Stock Crítico ({criticalItems.length} ingredientes)</strong>
+                            </div>
+                            <div className="alert-items">
+                                {criticalItems.map(item => (
+                                    <div key={item.id} className="alert-item">
+                                        <span>{item.nombre}</span>
+                                        <span className="stock-value">
+                                            {item.stock_actual} {item.unidad}
+                                            <small> (mínimo: {item.stock_minimo})</small>
+                                        </span>
+                                        <span className="reorder-suggestion">
+                                            Comprar: {getReorderQuantity(item).toFixed(2)} {item.unidad}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {lowItems.length > 0 && (
+                        <div className="alert alert-warning">
+                            <div className="alert-header">
+                                <span className="alert-icon">🟡</span>
+                                <strong>Stock Bajo ({lowItems.length} ingredientes)</strong>
+                            </div>
+                            <div className="alert-items">
+                                {lowItems.map(item => (
+                                    <div key={item.id} className="alert-item">
+                                        <span>{item.nombre}</span>
+                                        <span className="stock-value">
+                                            {item.stock_actual} {item.unidad}
+                                            <small> (mínimo: {item.stock_minimo})</small>
+                                        </span>
+                                        <span className="reorder-suggestion">
+                                            Comprar: {getReorderQuantity(item).toFixed(2)} {item.unidad}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {/* Tabla de inventario */}
+            <div className="inventory-table-container">
+                <h3>Inventario Completo</h3>
+                <table className="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>Estado</th>
+                            <th>Ingrediente</th>
+                            <th>Stock Actual</th>
+                            <th>Stock Mínimo</th>
+                            <th>Costo Unitario</th>
+                            <th>Valor Total</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {ingredients.map(ingredient => {
+                            const status = getStockStatus(ingredient);
+                            const isEditing = editingId === ingredient.id;
+                            const totalValue = ingredient.stock_actual * (ingredient.costo_unitario || 0);
+
+                            return (
+                                <tr key={ingredient.id} className={`status-${status}`}>
+                                    <td>
+                                        <span className={`status-badge ${status}`}>
+                                            {getStockStatusText(status)}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <strong>{ingredient.nombre}</strong>
+                                        {ingredient.proveedor && (
+                                            <div className="provider-info">{ingredient.proveedor}</div>
+                                        )}
+                                    </td>
+                                    <td>
+                                        {isEditing ? (
+                                            <div className="edit-stock-input">
+                                                <input
+                                                    type="number"
+                                                    step="0.01"
+                                                    value={editStock}
+                                                    onChange={(e) => setEditStock(e.target.value)}
+                                                    autoFocus
+                                                />
+                                                <span className="unit">{ingredient.unidad}</span>
+                                            </div>
+                                        ) : (
+                                            <span className="stock-value">
+                                                {ingredient.stock_actual} {ingredient.unidad}
+                                            </span>
+                                        )}
+                                    </td>
+                                    <td>{ingredient.stock_minimo} {ingredient.unidad}</td>
+                                    <td>${ingredient.costo_unitario?.toFixed(2) || '0.00'}/{ingredient.unidad}</td>
+                                    <td className="total-value">${totalValue.toFixed(2)}</td>
+                                    <td>
+                                        {isEditing ? (
+                                            <div className="edit-actions">
+                                                <button
+                                                    className="btn-save-small"
+                                                    onClick={() => handleSaveStock(ingredient.id)}
+                                                >
+                                                    ✓
+                                                </button>
+                                                <button
+                                                    className="btn-cancel-small"
+                                                    onClick={handleCancelEdit}
+                                                >
+                                                    ✕
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <button
+                                                className="btn-edit-small"
+                                                onClick={() => handleEditStock(ingredient)}
+                                            >
+                                                ✏️ Ajustar
+                                            </button>
+                                        )}
+                                    </td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                    <tfoot>
+                        <tr className="total-row">
+                            <td colSpan="5"><strong>Valor Total del Inventario:</strong></td>
+                            <td className="total-value" colSpan="2">
+                                <strong>
+                                    ${ingredients.reduce((sum, ing) =>
+                                        sum + (ing.stock_actual * (ing.costo_unitario || 0)), 0
+                                    ).toFixed(2)}
+                                </strong>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div className="info-section">
+                <div className="info-card">
+                    <h4>💡 Consejos de Inventario</h4>
+                    <ul>
+                        <li>Ajusta el stock actual cuando hagas un conteo físico de inventario</li>
+                        <li>El stock se actualiza automáticamente al registrar compras</li>
+                        <li>El stock se descuenta automáticamente al registrar ventas</li>
+                        <li>Mantén el stock mínimo actualizado para recibir alertas oportunas</li>
+                    </ul>
+                </div>
+            </div>
+
+            {/* Modal para agregar ingrediente */}
+            {showAddModal && (
+                <div className="modal-overlay" onClick={() => setShowAddModal(false)}>
+                    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-header">
+                            <h3>Agregar Nuevo Ingrediente</h3>
+                            <button className="btn-close" onClick={() => setShowAddModal(false)}>✕</button>
+                        </div>
+
+                        <form onSubmit={handleAddIngredient} className="ingredient-form">
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Nombre del Ingrediente *</label>
+                                    <input
+                                        type="text"
+                                        placeholder="Ej: Harina para fainá"
+                                        value={newIngredient.nombre}
+                                        onChange={(e) => setNewIngredient({ ...newIngredient, nombre: e.target.value })}
+                                        required
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Unidad de Medida *</label>
+                                    <select
+                                        value={newIngredient.unidad}
+                                        onChange={(e) => setNewIngredient({ ...newIngredient, unidad: e.target.value })}
+                                        required
+                                    >
+                                        <option value="kg">Kilogramos (kg)</option>
+                                        <option value="litros">Litros</option>
+                                        <option value="unidades">Unidades</option>
+                                        <option value="gramos">Gramos (g)</option>
+                                        <option value="ml">Mililitros (ml)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Stock Inicial</label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        placeholder="0"
+                                        value={newIngredient.stock_actual}
+                                        onChange={(e) => setNewIngredient({ ...newIngredient, stock_actual: e.target.value })}
+                                    />
+                                    <small className="hint">Cantidad que tienes ahora</small>
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Stock Mínimo *</label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        placeholder="Ej: 5"
+                                        value={newIngredient.stock_minimo}
+                                        onChange={(e) => setNewIngredient({ ...newIngredient, stock_minimo: e.target.value })}
+                                        required
+                                    />
+                                    <small className="hint">Para recibir alertas</small>
+                                </div>
+                            </div>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Costo Unitario (opcional)</label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        placeholder="0"
+                                        value={newIngredient.costo_unitario}
+                                        onChange={(e) => setNewIngredient({ ...newIngredient, costo_unitario: e.target.value })}
+                                    />
+                                    <small className="hint">Se actualizará con las compras</small>
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Proveedor (opcional)</label>
+                                    <input
+                                        type="text"
+                                        placeholder="Ej: Molino San José"
+                                        value={newIngredient.proveedor}
+                                        onChange={(e) => setNewIngredient({ ...newIngredient, proveedor: e.target.value })}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="modal-actions">
+                                <button type="button" className="btn-cancel" onClick={() => setShowAddModal(false)}>
+                                    Cancelar
+                                </button>
+                                <button type="submit" className="btn-save">
+                                    Agregar Ingrediente
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default InventoryManager;

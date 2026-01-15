@@ -21,6 +21,7 @@ const ProductGrid = () => {
             const { data, error } = await supabase
                 .from('categorias')
                 .select('*')
+                .eq('activa', true) // ✅ FILTRO: Solo categorías activas
                 .order('orden', { ascending: true });
 
             if (error) throw error;

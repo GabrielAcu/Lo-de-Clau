@@ -1,0 +1,367 @@
+.sales-manager {
+    padding: 24px;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+.manager-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 32px;
+}
+
+.manager-header h2 {
+    margin: 0 0 8px 0;
+    color: white;
+    font-size: 2rem;
+}
+
+.manager-header .subtitle {
+    color: #ccc;
+    margin: 0;
+}
+
+.btn-new-sale {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.2s;
+    white-space: nowrap;
+}
+
+.btn-new-sale:hover {
+    transform: translateY(-2px);
+}
+
+/* Nueva venta */
+.new-sale-section {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 32px;
+}
+
+.sale-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.products-panel,
+.cart-panel {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.products-panel h3,
+.cart-panel h3 {
+    margin: 0 0 16px 0;
+    color: white;
+    font-size: 1.2rem;
+}
+
+.products-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.product-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.product-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.product-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.product-info strong {
+    color: white;
+}
+
+.product-price {
+    color: #4CAF50;
+    font-weight: 600;
+}
+
+.btn-add {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-add:hover {
+    background: #45a049;
+    transform: scale(1.1);
+}
+
+/* Carrito */
+.cart-items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.cart-item {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 12px;
+    align-items: center;
+}
+
+.item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.item-info strong {
+    color: white;
+}
+
+.item-price {
+    color: #ccc;
+    font-size: 0.9rem;
+}
+
+.item-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.item-controls button {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.item-controls button:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.item-controls .btn-remove {
+    background: rgba(220, 53, 69, 0.2);
+}
+
+.item-controls .btn-remove:hover {
+    background: rgba(220, 53, 69, 0.4);
+}
+
+.quantity {
+    color: white;
+    font-weight: 600;
+    min-width: 30px;
+    text-align: center;
+}
+
+.item-subtotal {
+    color: #4CAF50;
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-align: right;
+}
+
+.cart-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    background: rgba(76, 175, 80, 0.1);
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.cart-total strong {
+    color: white;
+    font-size: 1.2rem;
+}
+
+.total-amount {
+    color: #4CAF50;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.customer-info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.customer-info h4 {
+    margin: 0;
+    color: white;
+    font-size: 1rem;
+}
+
+.customer-info input,
+.customer-info select {
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    color: white;
+    font-size: 1rem;
+}
+
+.customer-info select option {
+    background: #1a1a1a;
+}
+
+.btn-complete-sale {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-complete-sale:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+}
+
+.empty-cart {
+    text-align: center;
+    padding: 60px 20px;
+    color: #888;
+}
+
+.empty-cart p {
+    margin: 8px 0;
+    font-size: 1.1rem;
+}
+
+.empty-cart .hint {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+/* Historial de ventas */
+.sales-history {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.sales-history h3 {
+    margin: 0 0 20px 0;
+    color: white;
+    font-size: 1.3rem;
+}
+
+.sales-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.sales-table th {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 12px;
+    text-align: left;
+    color: #ccc;
+    font-weight: 600;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.sales-table td {
+    padding: 12px;
+    color: white;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.payment-method {
+    text-transform: capitalize;
+}
+
+.sale-total {
+    color: #4CAF50;
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: rgba(76, 175, 80, 0.2);
+    color: #4CAF50;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #888;
+}
+
+.sales-manager.loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    color: #ccc;
+    font-size: 1.2rem;
+}
+
+@media (max-width: 992px) {
+    .sale-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sales-table {
+        font-size: 0.85rem;
+    }
+
+    .sales-table th,
+    .sales-table td {
+        padding: 8px 6px;
+    }
+}
