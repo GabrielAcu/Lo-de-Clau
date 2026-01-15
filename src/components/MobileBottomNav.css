@@ -1,0 +1,120 @@
+.mobile-bottom-nav {
+    display: none;
+    /* Hidden by default on desktop */
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 70px;
+    /* Slightly taller for better touch targets */
+    background: #2a2a2a;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    justify-content: space-evenly;
+    /* Even spacing for 5 items */
+    align-items: flex-end;
+    /* Align to bottom handling pop-up animations */
+    z-index: 1000;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 5px);
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.4);
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: #888;
+    font-size: 0.7rem;
+    gap: 4px;
+    padding: 8px 4px;
+    width: 18%;
+    /* 5 items -> ~20% each */
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    margin-bottom: 5px;
+}
+
+.nav-item.active {
+    color: #e44d26;
+    transform: translateY(-8px);
+    /* "Subir" effect */
+}
+
+.nav-item.active svg {
+    stroke-width: 2.5px;
+    filter: drop-shadow(0 4px 6px rgba(228, 77, 38, 0.4));
+}
+
+/* Center Button Wrapper */
+.nav-center-wrapper {
+    position: relative;
+    width: 20%;
+    display: flex;
+    justify-content: center;
+    /* top: -15px; Remove fixed negative top, manage via flex/transform */
+}
+
+.nav-item-center {
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: #888;
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    margin-bottom: 5px;
+}
+
+.center-icon {
+    width: 48px;
+    height: 48px;
+    background: #333;
+    /* Default dark */
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
+    border: 3px solid #2a2a2a;
+    /* Blend with navbar bg */
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* ACTIVE STATE FOR CENTER BUTTON */
+.nav-item-center.active {
+    transform: translateY(-15px) scale(1.1);
+    /* "Subir" more than others and scale */
+}
+
+.nav-item-center.active .center-icon {
+    background: linear-gradient(135deg, #e44d26 0%, #ff7b54 100%);
+    color: white;
+    border-color: #2a2a2a;
+    box-shadow: 0 8px 20px rgba(228, 77, 38, 0.5);
+    width: 56px;
+    /* Grow size */
+    height: 56px;
+}
+
+.nav-item-center.active span {
+    color: #e44d26;
+    font-weight: bold;
+    margin-top: 4px;
+}
+
+/* When Sales is NOT active, it looks like a normal tab but strictly centered */
+.nav-item-center:not(.active) {
+    transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+    .mobile-bottom-nav {
+        display: flex;
+    }
+}

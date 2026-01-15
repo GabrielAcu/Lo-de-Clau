@@ -4,6 +4,11 @@ import { Settings, LogOut, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import AdminDashboard from './AdminDashboard';
+import MobileBottomNav from '../components/MobileBottomNav';
+
+
+import InventoryManager from '../components/admin/InventoryManager';
+import PurchaseManager from '../components/admin/PurchaseManager';
 import './POSPage.css';
 
 const POSPage = () => {
@@ -11,6 +16,7 @@ const POSPage = () => {
     const [cart, setCart] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showAdminPanel, setShowAdminPanel] = useState(false);
+    const [activeTab, setActiveTab] = useState('sales'); // sales, orders, inventory
     const [todaySales, setTodaySales] = useState(0);
     const [customerInfo, setCustomerInfo] = useState({
         nombre: '',
@@ -152,8 +158,8 @@ const POSPage = () => {
 
     return (
         <div className="pos-page">
-            {/* Header */}
-            <header className="pos-header">
+            {/* Header - Hidden on mobile if bottom nav is active (except for admin/logout buttons maybe) */}
+            <header className="pos-header desktop-only">
                 <div className="pos-brand">
                     <h1>🍕 Lo de Clau</h1>
                     <span className="pos-subtitle">Punto de Venta</span>
@@ -182,7 +188,7 @@ const POSPage = () => {
             </header>
 
             {/* Main Content */}
-            <div className="pos-main">
+            <div className={`pos-main ${activeTab !== 'sales' ? 'mobile-hidden' : ''}`}>
                 {/* Products Grid */}
                 <div className="pos-products">
                     <h2>Productos</h2>
@@ -273,18 +279,59 @@ const POSPage = () => {
                 </div>
             </div>
 
-            {/* Admin Panel Modal */}
-            {showAdminPanel && (
-                <div className="admin-modal-overlay" onClick={() => setShowAdminPanel(false)}>
-                    <div className="admin-modal-content" onClick={(e) => e.stopPropagation()}>
-                        <button className="close-admin" onClick={() => setShowAdminPanel(false)}>
-                            ✕ Cerrar Panel de Administración
-                        </button>
-                        <AdminDashboard />
+
+            {/* Mobile Content Views (Orders/Inventory/Purchases) */}
+            <div className="mobile-view-container">
+                {activeTab === 'orders' && (
+                    <div className="mobile-view-content fade-in">
+                        <div className="mobile-header">
+                            <h2>🛍️ Pedidos</h2>
+                        </div>
+                        {/* Reusing AdminDashboard's logic implicitly via a simplified view or calling AdminDashboard in a container */}
+                        <AdminDashboard initialView="orders" mobileEmbedded={true} />
                     </div>
-                </div>
-            )}
-        </div>
+                )}
+
+                {activeTab === 'purchases' && (
+                    <div className="mobile-view-content fade-in">
+                        <div className="mobile-header">
+                            <h2>🛒 Compras</h2>
+                        </div>
+                        <PurchaseManager />
+                    </div>
+                )}
+
+                {activeTab === 'inventory' && (
+                    <div className="mobile-view-content fade-in">
+                        <div className="mobile-header">
+                            <h2>📦 Stock Rápido</h2>
+                        </div>
+                        <InventoryManager />
+                    </div>
+                )}
+            </div>
+
+            {/* Mobile Bottom Navigation */}
+            <MobileBottomNav
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
+                onOpenMenu={() => setShowAdminPanel(true)}
+            />
+
+            {/* Admin Panel Modal */}
+            {
+                showAdminPanel && (
+                    <div className="admin-modal-overlay" onClick={() => setShowAdminPanel(false)}>
+                        <div className="admin-modal-content" onClick={(e) => e.stopPropagation()}>
+                            <button className="close-admin" onClick={() => setShowAdminPanel(false)}>
+                                ✕ Cerrar Panel de Administración
+                            </button>
+                            <AdminDashboard />
+                        </div>
+                    </div>
+                )
+            }
+        </div >
     );
 };
 

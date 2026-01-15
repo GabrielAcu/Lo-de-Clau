@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import AdminSidebar from '../components/AdminSidebar'
 import { supabase } from '../lib/supabase'
-import { Plus, Edit, Trash2, X, Upload, TrendingUp, Package, ShoppingBag } from 'lucide-react'
+import { Plus, Edit, Trash2, X, Upload, TrendingUp, Package, ShoppingBag, Menu } from 'lucide-react'
 import PricingCalculator from '../components/admin/PricingCalculator'
 import CategoryManager from '../components/admin/CategoryManager'
 import RecipeManager from '../components/admin/RecipeManager'
@@ -9,12 +9,13 @@ import PurchaseManager from '../components/admin/PurchaseManager'
 import InventoryManager from '../components/admin/InventoryManager'
 import SalesManager from '../components/admin/SalesManager'
 
-const AdminDashboard = () => {
-    const [activeView, setActiveView] = useState('sales')
+const AdminDashboard = ({ initialView = 'sales', mobileEmbedded = false }) => {
+    const [activeView, setActiveView] = useState(initialView)
     const [products, setProducts] = useState([])
     const [categories, setCategories] = useState([])
     const [orders, setOrders] = useState([])
     const [loading, setLoading] = useState(true)
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false)
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [editingProduct, setEditingProduct] = useState(null)
 
@@ -35,13 +36,32 @@ const AdminDashboard = () => {
         setLoading(true)
         const { data: prodData } = await supabase.from('productos').select('*, categorias(nombre)').order('id')
         const { data: catData } = await supabase.from('categorias').select('*')
-        const { data: ordData } = await supabase.from('pedidos').select('*, profiles(nombre, telefono, direccion)').order('created_at', { ascending: false })
+        const { data: ordData } = await supabase
+            .from('ventas')
+            .select('*')
+            .order('created_at', { ascending: false })
 
         if (prodData) setProducts(prodData)
-        if (ordData) setOrders(ordData)
+        if (ordData) {
+            // Transform ventas to match expected structure if needed, or adjust render
+            // Ventas has 'detalles' JSONB which contains items. 
+            // The render expects order.productos (array).
+            // We need to map 'ventas' to the shape expected by renderOrders
+            const formattedOrders = ordData.map(v => ({
+                id: v.id,
+                created_at: v.created_at,
+                total: v.total,
+                estado: v.estado,
+                profiles: { nombre: v.cliente_nombre || 'Cliente Final', telefono: v.cliente_telefono },
+                productos: v.detalles?.items || []
+            }))
+            setOrders(formattedOrders)
+        }
         if (catData) setCategories(catData)
         setLoading(false)
     }
+
+
 
     const handleDelete = async (id) => {
         if (!confirm('¿Estás seguro de eliminar este producto?')) return
@@ -120,8 +140,11 @@ const AdminDashboard = () => {
         <div className="fade-in">
             <div className="admin-header-actions">
                 <h2>Pedidos Recientes</h2>
+
             </div>
-            <div className="products-table-container">
+
+            {/* Desktop Table View */}
+            <div className="products-table-container desktop-only-table">
                 <table className="admin-table">
                     <thead>
                         <tr>
@@ -160,8 +183,41 @@ const AdminDashboard = () => {
                     </tbody>
                 </table>
             </div>
+
+            {/* Mobile Card View */}
+            <div className="mobile-orders-list">
+                {orders.length > 0 ? (
+                    orders.map(order => (
+                        <div key={order.id} className="mobile-order-card">
+                            <div className="order-card-header">
+                                <span className="order-id">#{order.id}</span>
+                                <span className={`badge ${order.estado === 'pendiente' ? 'badge-warning' : 'badge-success'}`}>
+                                    {order.estado}
+                                </span>
+                            </div>
+                            <div className="order-card-body">
+                                <div className="order-info">
+                                    <strong>{order.profiles?.nombre || 'Usuario'}</strong>
+                                    <span className="order-date">{new Date(order.created_at).toLocaleDateString()}</span>
+                                </div>
+                                <div className="order-items">
+                                    {order.productos.map(p => `${p.quantity}x ${p.nombre}`).join(', ')}
+                                </div>
+                                <div className="order-total">
+                                    Total: ${order.total}
+                                </div>
+                            </div>
+                        </div>
+                    ))
+                ) : (
+                    <div className="empty-state">
+                        <p>No hay pedidos registrados.</p>
+                    </div>
+                )}
+            </div>
         </div>
     )
+
 
     const renderProducts = () => (
         <div className="fade-in">
@@ -299,13 +355,25 @@ const AdminDashboard = () => {
     )
 
     return (
-        <div className="admin-layout">
-            <AdminSidebar activeView={activeView} setActiveView={setActiveView} />
+        <div className={`admin-layout ${mobileEmbedded ? 'embedded' : ''}`}>
+            {!mobileEmbedded && (
+                <AdminSidebar
+                    activeView={activeView}
+                    setActiveView={setActiveView}
+                    isOpen={isSidebarOpen}
+                    onClose={() => setIsSidebarOpen(false)}
+                />
+            )}
 
             <main className="admin-main-content">
-                <header className="mobile-admin-header">
-                    <h2>Panel de Control</h2>
-                </header>
+                {!mobileEmbedded && (
+                    <header className="mobile-admin-header">
+                        <h2>Panel de Control</h2>
+                        <button className="admin-menu-toggle" onClick={() => setIsSidebarOpen(true)}>
+                            <Menu size={24} />
+                        </button>
+                    </header>
+                )}
 
                 <div className="content-wrapper">
                     {activeView === 'dashboard' && renderDashboard()}

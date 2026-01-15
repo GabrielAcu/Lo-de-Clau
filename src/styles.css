@@ -24,6 +24,8 @@ body {
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
+  background-color: #1a1a1a;
+  /* Fix white background issue */
 }
 
 /* =========================================
@@ -1029,8 +1031,39 @@ body {
     transform: translateX(-100%);
   }
 
+  .admin-sidebar.open {
+    transform: translateX(0);
+    box-shadow: 4px 0 15px rgba(0, 0, 0, 0.5);
+  }
+
   .admin-main-content {
     margin-left: 0;
+    padding: 15px;
+    /* Reduce padding on mobile */
+  }
+
+  .mobile-admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #2a2a2a;
+    margin: -15px -15px 20px -15px;
+    /* Full width */
+    padding: 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .mobile-admin-header h2 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+
+  .admin-menu-toggle {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    padding: 5px;
   }
 }
 
@@ -1415,6 +1448,7 @@ body {
   color: #888;
   font-size: 0.9rem;
 }
+
 /* =========================================
    PRICING CALCULATOR & CATEGORY MANAGER
    ========================================= */
@@ -1522,3 +1556,81 @@ body {
   flex-shrink: 0;
 }
 
+/* Mobile Orders Card Styles */
+.mobile-orders-list {
+  display: none;
+  /* Hidden on desktop */
+  flex-direction: column;
+  gap: 15px;
+  padding-bottom: 20px;
+}
+
+.mobile-order-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 15px;
+  animation: fadeIn 0.3s ease;
+}
+
+.order-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding-bottom: 8px;
+}
+
+.order-id {
+  font-weight: bold;
+  color: #888;
+  font-size: 0.9rem;
+}
+
+.order-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.order-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: white;
+}
+
+.order-date {
+  color: #666;
+  font-size: 0.85rem;
+}
+
+.order-items {
+  font-size: 0.9rem;
+  color: #ccc;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 10px;
+  border-radius: 8px;
+  line-height: 1.4;
+}
+
+.order-total {
+  text-align: right;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #4CAF50;
+  margin-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 8px;
+}
+
+@media (max-width: 992px) {
+  .desktop-only-table {
+    display: none !important;
+  }
+
+  .mobile-orders-list {
+    display: flex;
+  }
+}

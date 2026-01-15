@@ -441,13 +441,68 @@
     .pos-main {
         grid-template-columns: 1fr;
         grid-template-rows: 1fr auto;
+        padding-bottom: 80px;
+        /* Space for bottom nav */
     }
 
     .pos-cart {
-        max-height: 50vh;
+        max-height: none;
+        border-left: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .products-grid {
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        padding-bottom: 20px;
+    }
+
+    .desktop-only {
+        display: none !important;
+    }
+
+    .mobile-hidden {
+        display: none !important;
+    }
+
+    /* Mobile Views */
+    .mobile-view-container {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+        padding-bottom: 80px;
+    }
+
+    .mobile-header {
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .mobile-header h2 {
+        margin: 0;
+        color: white;
+        font-size: 1.5rem;
+    }
+
+    /* Embedded Admin Styles */
+    .admin-layout.embedded {
+        min-height: auto;
+        background: transparent;
+    }
+
+    .admin-layout.embedded .admin-main-content {
+        margin-left: 0;
+        padding: 0;
+    }
+
+    .admin-layout.embedded .content-wrapper {
+        padding: 0;
+    }
+}
+
+/* Ensure bottom nav is hidden on desktop */
+@media (min-width: 993px) {
+    .mobile-view-container {
+        display: none;
     }
 }
