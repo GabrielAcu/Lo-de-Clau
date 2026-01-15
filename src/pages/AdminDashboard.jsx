@@ -9,8 +9,18 @@ import PurchaseManager from '../components/admin/PurchaseManager'
 import InventoryManager from '../components/admin/InventoryManager'
 import SalesManager from '../components/admin/SalesManager'
 
-const AdminDashboard = ({ initialView = 'grid_menu', mobileEmbedded = false }) => {
-    const [activeView, setActiveView] = useState(initialView)
+const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPOS = null }) => {
+    // Si no se provee vista inicial, usamos 'grid_menu' para móviles y 'dashboard' para escritorio
+    // Usamos useEffect para asegurar que esto se ejecute en el cliente
+    const [activeView, setActiveView] = useState('grid_menu');
+
+    useEffect(() => {
+        if (initialView) {
+            setActiveView(initialView);
+        } else {
+            setActiveView(window.innerWidth <= 992 ? 'grid_menu' : 'dashboard');
+        }
+    }, [initialView]);
     const [products, setProducts] = useState([])
     const [categories, setCategories] = useState([])
     const [orders, setOrders] = useState([])
@@ -425,12 +435,13 @@ const AdminDashboard = ({ initialView = 'grid_menu', mobileEmbedded = false }) =
 
     return (
         <div className={`admin-layout ${mobileEmbedded ? 'embedded' : ''}`}>
-            {!mobileEmbedded && (
+            {(!mobileEmbedded || onBackToPOS) && (
                 <AdminSidebar
                     activeView={activeView}
                     setActiveView={setActiveView}
                     isOpen={isSidebarOpen}
                     onClose={() => setIsSidebarOpen(false)}
+                    onBackToPOS={onBackToPOS}
                 />
             )}
 

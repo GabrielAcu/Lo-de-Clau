@@ -4,7 +4,7 @@ import { LayoutDashboard, Package, Calendar, Settings, LogOut, ShoppingBag, Doll
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 
-const AdminSidebar = ({ activeView, setActiveView, isOpen, onClose }) => {
+const AdminSidebar = ({ activeView, setActiveView, isOpen, onClose, onBackToPOS }) => {
     const { signOut } = useAuth();
 
     const menuItems = [
@@ -46,6 +46,18 @@ const AdminSidebar = ({ activeView, setActiveView, isOpen, onClose }) => {
 
                 <nav className="sidebar-nav">
                     <ul>
+                        {onBackToPOS && (
+                            <li>
+                                <button
+                                    onClick={onBackToPOS}
+                                    className="sidebar-link return-pos"
+                                    style={{ color: '#4CAF50', borderBottom: '1px solid rgba(76, 175, 80, 0.2)', marginBottom: '10px' }}
+                                >
+                                    <ShoppingCart size={20} />
+                                    <span>🛒 Volver a Ventas</span>
+                                </button>
+                            </li>
+                        )}
                         {menuItems.map((item) => {
                             const Icon = item.icon;
                             return (
@@ -64,7 +76,7 @@ const AdminSidebar = ({ activeView, setActiveView, isOpen, onClose }) => {
                 </nav>
 
                 <div className="sidebar-footer">
-                    <Link to="/" className="back-link">Volver a la Web</Link>
+                    <Link to="/" className="back-link">Página Web</Link>
                     <button onClick={signOut} className="logout-btn">
                         <LogOut size={18} />
                         <span>Cerrar Sesión</span>

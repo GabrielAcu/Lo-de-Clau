@@ -158,134 +158,157 @@ const POSPage = () => {
 
     return (
         <div className="pos-page">
-            {/* Header - Hidden on mobile if bottom nav is active (except for admin/logout buttons maybe) */}
-            <header className="pos-header desktop-only">
-                <div className="pos-brand">
-                    <h1>🍕 Lo de Clau</h1>
-                    <span className="pos-subtitle">Punto de Venta</span>
-                </div>
-
-                <div className="pos-stats">
-                    <div className="stat-item">
-                        <span className="stat-label">Ventas Hoy</span>
-                        <span className="stat-value">${todaySales.toFixed(2)}</span>
+            {/* Header - Hidden in admin mode for true full-screen experience */}
+            {activeTab !== 'admin' && (
+                <header className="pos-header desktop-only">
+                    <div className="pos-brand">
+                        <h1>🍕 Lo de Clau</h1>
+                        <span className="pos-subtitle">Punto de Venta</span>
                     </div>
-                </div>
 
-                <div className="pos-actions">
-                    <div className="user-info">
-                        <User size={20} />
-                        <span>{user?.email}</span>
+                    <div className="pos-stats">
+                        <div className="stat-item">
+                            <span className="stat-label">Ventas Hoy</span>
+                            <span className="stat-value">${todaySales.toFixed(2)}</span>
+                        </div>
                     </div>
-                    <button className="btn-admin" onClick={() => setActiveTab('admin')}>
-                        <Settings size={20} />
-                        <span>Administración</span>
-                    </button>
-                    <button className="btn-logout" onClick={handleLogout}>
-                        <LogOut size={20} />
-                    </button>
-                </div>
-            </header>
+
+                    <div className="pos-actions">
+                        <div className="user-info">
+                            <User size={20} />
+                            <span>{user?.email}</span>
+                        </div>
+                        <button className="btn-admin" onClick={() => setActiveTab('admin')}>
+                            <Settings size={20} />
+                            <span>Administración</span>
+                        </button>
+                        <button className="btn-logout" onClick={handleLogout}>
+                            <LogOut size={20} />
+                        </button>
+                    </div>
+                </header>
+            )}
 
             {/* Main Content */}
-            <div className={`pos-main ${activeTab !== 'sales' ? 'mobile-hidden' : ''}`}>
-                {/* Products Grid */}
-                <div className="pos-products">
-                    <div className="mobile-header mobile-only">
-                        <h2 style={{ fontSize: '1.5rem', margin: 0 }}>🍕 Ventas</h2>
-                    </div>
-
-                    <h2 className="desktop-only">Productos</h2>
-                    <div className="products-grid">
-                        {products.map(product => (
-                            <div
-                                key={product.id}
-                                className="product-card"
-                                onClick={() => addToCart(product)}
-                            >
-                                <div className="product-name">{product.nombre}</div>
-                                <div className="product-price">${product.precio}</div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Cart */}
-                <div className="pos-cart">
-                    <h2>Carrito</h2>
-
-                    {cart.length > 0 ? (
-                        <>
-                            <div className="cart-items">
-                                {cart.map(item => (
-                                    <div key={item.id} className="cart-item">
-                                        <div className="item-main-info">
-                                            <div className="item-name">{item.nombre}</div>
-                                            <div className="item-unit-price">${item.precio} c/u</div>
-                                        </div>
-
-                                        <div className="item-controls">
-                                            <div className="item-quantity">
-                                                <button onClick={() => updateQuantity(item.id, item.cantidad - 1)}>−</button>
-                                                <span>{item.cantidad}</span>
-                                                <button onClick={() => updateQuantity(item.id, item.cantidad + 1)}>+</button>
-                                            </div>
-                                            <div className="item-total">
-                                                ${(item.precio * item.cantidad).toFixed(2)}
-                                            </div>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-
-                            <div className="cart-summary">
-                                <div className="customer-section">
-                                    <input
-                                        type="text"
-                                        placeholder="Nombre del cliente (opcional)"
-                                        value={customerInfo.nombre}
-                                        onChange={(e) => setCustomerInfo({ ...customerInfo, nombre: e.target.value })}
-                                    />
-                                    <input
-                                        type="tel"
-                                        placeholder="Teléfono (opcional)"
-                                        value={customerInfo.telefono}
-                                        onChange={(e) => setCustomerInfo({ ...customerInfo, telefono: e.target.value })}
-                                    />
-                                    <select
-                                        value={customerInfo.metodo_pago}
-                                        onChange={(e) => setCustomerInfo({ ...customerInfo, metodo_pago: e.target.value })}
-                                    >
-                                        <option value="efectivo">💵 Efectivo</option>
-                                        <option value="tarjeta">💳 Tarjeta</option>
-                                        <option value="transferencia">🏦 Transferencia</option>
-                                    </select>
-                                </div>
-
-                                <div className="total-section">
-                                    <div className="total-label">TOTAL</div>
-                                    <div className="total-amount">${calculateTotal().toFixed(2)}</div>
-                                </div>
-
-                                <button className="btn-charge" onClick={handleCompleteSale}>
-                                    ✓ COBRAR
-                                </button>
-
-                                <button className="btn-clear" onClick={() => setCart([])}>
-                                    Limpiar Carrito
-                                </button>
-                            </div>
-                        </>
-                    ) : (
-                        <div className="empty-cart">
-                            <p>🛒</p>
-                            <p>Carrito vacío</p>
-                            <p className="hint">Selecciona productos para comenzar</p>
+            {activeTab === 'sales' && (
+                <div className="pos-main">
+                    {/* Products Grid */}
+                    <div className="pos-products">
+                        <div className="mobile-header mobile-only">
+                            <h2 style={{ fontSize: '1.5rem', margin: 0 }}>🍕 Ventas</h2>
                         </div>
-                    )}
-                </div>
-            </div>
 
+                        <h2 className="desktop-only">Productos</h2>
+                        <div className="products-grid">
+                            {products.map(product => (
+                                <div
+                                    key={product.id}
+                                    className="product-card"
+                                    onClick={() => addToCart(product)}
+                                >
+                                    <div className="product-image-container">
+                                        {product.imagen_url ? (
+                                            <img src={product.imagen_url} alt={product.nombre} />
+                                        ) : (
+                                            <div className="product-placeholder">🍕</div>
+                                        )}
+                                    </div>
+                                    <div className="add-overlay">+</div>
+                                    <div className="product-card-info">
+                                        <h4 className="product-name">{product.nombre}</h4>
+                                        <span className="product-price">${product.precio}</span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Cart */}
+                    <div className="pos-cart">
+                        <h2>Carrito</h2>
+
+                        {cart.length > 0 ? (
+                            <>
+                                <div className="cart-items">
+                                    {cart.map(item => (
+                                        <div key={item.id} className="cart-item">
+                                            <div className="item-main-info">
+                                                <div className="item-name">{item.nombre}</div>
+                                                <div className="item-unit-price">${item.precio} c/u</div>
+                                            </div>
+
+                                            <div className="item-controls">
+                                                <div className="item-quantity">
+                                                    <button onClick={() => updateQuantity(item.id, item.cantidad - 1)}>−</button>
+                                                    <span>{item.cantidad}</span>
+                                                    <button onClick={() => updateQuantity(item.id, item.cantidad + 1)}>+</button>
+                                                </div>
+                                                <div className="item-total">
+                                                    ${(item.precio * item.cantidad).toFixed(2)}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div className="cart-summary">
+                                    <div className="customer-section">
+                                        <input
+                                            type="text"
+                                            placeholder="Nombre del cliente (opcional)"
+                                            value={customerInfo.nombre}
+                                            onChange={(e) => setCustomerInfo({ ...customerInfo, nombre: e.target.value })}
+                                        />
+                                        <input
+                                            type="tel"
+                                            placeholder="Teléfono (opcional)"
+                                            value={customerInfo.telefono}
+                                            onChange={(e) => setCustomerInfo({ ...customerInfo, telefono: e.target.value })}
+                                        />
+                                        <select
+                                            value={customerInfo.metodo_pago}
+                                            onChange={(e) => setCustomerInfo({ ...customerInfo, metodo_pago: e.target.value })}
+                                        >
+                                            <option value="efectivo">💵 Efectivo</option>
+                                            <option value="tarjeta">💳 Tarjeta</option>
+                                            <option value="transferencia">🏦 Transferencia</option>
+                                        </select>
+                                    </div>
+
+                                    <div className="total-section">
+                                        <div className="total-label">TOTAL</div>
+                                        <div className="total-amount">${calculateTotal().toFixed(2)}</div>
+                                    </div>
+
+                                    <button className="btn-charge" onClick={handleCompleteSale}>
+                                        ✓ COBRAR
+                                    </button>
+
+                                    <button className="btn-clear" onClick={() => setCart([])}>
+                                        Limpiar Carrito
+                                    </button>
+                                </div>
+                            </>
+                        ) : (
+                            <div className="empty-cart">
+                                <p>🛒</p>
+                                <p>Carrito vacío</p>
+                                <p className="hint">Selecciona productos para comenzar</p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
+
+            {/* Admin View - Full screen on active */}
+            {activeTab === 'admin' && (
+                <div className="admin-full-screen-view">
+                    <AdminDashboard
+                        onBackToPOS={() => setActiveTab('sales')}
+                    />
+                </div>
+            )}
 
             {/* Mobile Content Views (Orders/Inventory/Purchases) */}
             <div className="mobile-view-container">
@@ -314,14 +337,6 @@ const POSPage = () => {
                             <h2>📦 Stock Rápido</h2>
                         </div>
                         <InventoryManager />
-                    </div>
-                )}
-
-                {activeTab === 'admin' && (
-                    <div className="mobile-view-content fade-in">
-                        {/* Header is handled inside AdminDashboard for embedded mode if needed, 
-                            but we can add a wrapper header here for consistency */}
-                        <AdminDashboard initialView="grid_menu" mobileEmbedded={true} />
                     </div>
                 )}
             </div>
