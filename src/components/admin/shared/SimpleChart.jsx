@@ -20,7 +20,13 @@ const SimpleChart = ({ type = 'line', data, xKey, yKey, colors = ['#8884d8', '#8
                         <YAxis />
                         <Tooltip />
                         <Legend />
-                        <Line type="monotone" dataKey={yKey} stroke={colors[0]} activeDot={{ r: 8 }} />
+                        {Array.isArray(yKey) ? (
+                            yKey.map((key, i) => (
+                                <Line key={key} type="monotone" dataKey={key} stroke={colors[i % colors.length]} activeDot={{ r: 8 }} />
+                            ))
+                        ) : (
+                            <Line type="monotone" dataKey={yKey} stroke={colors[0]} activeDot={{ r: 8 }} />
+                        )}
                     </LineChart>
                 );
             case 'pie':
@@ -49,11 +55,20 @@ const SimpleChart = ({ type = 'line', data, xKey, yKey, colors = ['#8884d8', '#8
                 return (
                     <BarChart data={data}>
                         <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey={xKey} />
-                        <YAxis />
-                        <Tooltip />
-                        <Legend />
-                        <Bar dataKey={yKey} fill={colors[0]} />
+                        <XAxis dataKey={xKey} stroke="#888" />
+                        <YAxis stroke="#888" />
+                        <Tooltip
+                            contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333' }}
+                            itemStyle={{ color: '#fff' }}
+                        />
+                        <Legend wrapperStyle={{ paddingTop: '20px' }} />
+                        {Array.isArray(yKey) ? (
+                            yKey.map((key, i) => (
+                                <Bar key={key} dataKey={key} fill={colors[i % colors.length]} radius={[4, 4, 0, 0]} />
+                            ))
+                        ) : (
+                            <Bar dataKey={yKey} fill={colors[0]} radius={[4, 4, 0, 0]} />
+                        )}
                     </BarChart>
                 );
             default:

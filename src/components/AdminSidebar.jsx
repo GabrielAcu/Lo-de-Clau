@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { LayoutDashboard, Package, Calendar, Settings, LogOut, ShoppingBag, DollarSign, FolderTree, ChefHat, ShoppingCart, Warehouse, Receipt, TrendingUp } from 'lucide-react';
+import { LayoutDashboard, Package, Calendar, Settings, LogOut, ShoppingBag, DollarSign, FolderTree, ChefHat, ShoppingCart, Warehouse, Receipt, TrendingUp, BarChart3 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 
@@ -17,6 +17,7 @@ const AdminSidebar = ({ activeView, setActiveView, isOpen, onClose, onBackToPOS 
         { id: 'purchases', label: 'Compras', icon: ShoppingCart },
         { id: 'pricing', label: 'Precios', icon: TrendingUp },
         { id: 'categories', label: 'Categorías', icon: FolderTree },
+        { id: 'reports', label: 'Reportes', icon: BarChart3 },
         { id: 'menu', label: 'Menú del Día', icon: Calendar },
         // { id: 'settings', label: 'Configuración', icon: Settings },
     ];
@@ -52,6 +53,7 @@ const AdminSidebar = ({ activeView, setActiveView, isOpen, onClose, onBackToPOS 
                                     onClick={onBackToPOS}
                                     className="sidebar-link return-pos"
                                     style={{ color: '#4CAF50', borderBottom: '1px solid rgba(76, 175, 80, 0.2)', marginBottom: '10px' }}
+                                    title="Volver al Punto de Venta"
                                 >
                                     <ShoppingCart size={20} />
                                     <span>🛒 Volver a Ventas</span>
@@ -65,6 +67,7 @@ const AdminSidebar = ({ activeView, setActiveView, isOpen, onClose, onBackToPOS 
                                     <button
                                         onClick={() => handleItemClick(item.id)}
                                         className={`sidebar-link ${activeView === item.id ? 'active' : ''}`}
+                                        title={item.label}
                                     >
                                         <Icon size={20} />
                                         <span>{item.label}</span>

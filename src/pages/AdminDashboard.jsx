@@ -11,6 +11,9 @@ import SalesManager from '../components/admin/SalesManager'
 import FinancialDashboard from '../components/admin/FinancialDashboard'
 import ExpenseManager from '../components/admin/ExpenseManager'
 import ExpansionAdvisor from '../components/admin/ExpansionAdvisor'
+import ReportsManager from '../components/admin/ReportsManager'
+import ExecutiveDashboard from '../components/admin/ExecutiveDashboard'
+import { useToast } from '../context/ToastContext'
 
 const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPOS = null }) => {
     // Si no se provee vista inicial, usamos 'grid_menu' para móviles y 'dashboard' para escritorio
@@ -40,6 +43,7 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
         categoria_id: '',
         imagen_url: ''
     })
+    const toast = useToast()
 
     useEffect(() => {
         fetchData()
@@ -79,7 +83,12 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
     const handleDelete = async (id) => {
         if (!confirm('¿Estás seguro de eliminar este producto?')) return
         const { error } = await supabase.from('productos').delete().eq('id', id)
-        if (!error) fetchData()
+        if (!error) {
+            toast.success('Producto eliminado correctamente')
+            fetchData()
+        } else {
+            toast.error('Error al eliminar producto')
+        }
     }
 
     const handleEdit = (product) => {
@@ -112,8 +121,10 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
 
         if (editingProduct) {
             await supabase.from('productos').update(dataToSave).eq('id', editingProduct.id)
+            toast.success('Producto actualizado correctamente')
         } else {
             await supabase.from('productos').insert(dataToSave)
+            toast.success('Producto creado correctamente')
         }
 
         setIsModalOpen(false)
@@ -132,6 +143,10 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
                 <button className="admin-grid-item" onClick={() => setActiveView('expenses')}>
                     <div className="icon-wrapper">🧾</div>
                     <span>Gastos</span>
+                </button>
+                <button className="admin-grid-item" onClick={() => setActiveView('reports')}>
+                    <div className="icon-wrapper">📊</div>
+                    <span>Reportes</span>
                 </button>
                 <button className="admin-grid-item" onClick={() => setActiveView('products')}>
                     <Package size={32} color="#667eea" />
@@ -314,8 +329,8 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
                                 <td><span className="badge">{product.categorias?.nombre}</span></td>
                                 <td className="font-bold">${product.precio}</td>
                                 <td className="text-right">
-                                    <button onClick={() => handleEdit(product)} className="action-btn edit"><Edit size={18} /></button>
-                                    <button onClick={() => handleDelete(product.id)} className="action-btn delete"><Trash2 size={18} /></button>
+                                    <button onClick={() => handleEdit(product)} className="action-btn edit" title="Editar"><Edit size={18} /></button>
+                                    <button onClick={() => handleDelete(product.id)} className="action-btn delete" title="Eliminar"><Trash2 size={18} /></button>
                                 </td>
                             </tr>
                         ))}
@@ -468,7 +483,7 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
 
                 <div className="content-wrapper">
                     {activeView === 'grid_menu' && renderGridMenu()}
-                    {activeView === 'dashboard' && renderDashboard()}
+                    {activeView === 'dashboard' && <ExecutiveDashboard setActiveView={setActiveView} />}
                     {activeView === 'financial_dashboard' && (
                         <div>
                             <FinancialDashboard />
@@ -484,6 +499,7 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
                     {activeView === 'purchases' && renderPurchases()}
                     {activeView === 'pricing' && renderPricing()}
                     {activeView === 'categories' && renderCategories()}
+                    {activeView === 'reports' && <ReportsManager />}
                     {activeView === 'menu' && renderMenu()}
                 </div>
             </main>

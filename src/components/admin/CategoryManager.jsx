@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import { calcularInversionInicial, getCapitalDisponible } from '../../utils/expansionCalculations';
 import InvestmentCalculator from './InvestmentCalculator';
+import { useToast } from '../../context/ToastContext';
 import { X } from 'lucide-react';
 import './CategoryManager.css';
 
@@ -11,6 +12,7 @@ const CategoryManager = () => {
     const [error, setError] = useState(null);
     const [capitalDisponible, setCapitalDisponible] = useState(0);
     const [selectedCategoryForCalc, setSelectedCategoryForCalc] = useState(null);
+    const toast = useToast();
 
     useEffect(() => {
         loadCategories();
@@ -98,10 +100,14 @@ const CategoryManager = () => {
             // Recargar categorías
             loadCategories();
 
-            alert(currentState ? '⏸️ Categoría desactivada' : '✅ Categoría activada');
+            if (currentState) {
+                toast.warning('⏸️ Categoría desactivada');
+            } else {
+                toast.success('✅ Categoría activada');
+            }
         } catch (err) {
             console.error('Error toggling category:', err);
-            alert('❌ Error al cambiar estado de categoría');
+            toast.error('❌ Error al cambiar estado de categoría');
         }
     };
 
