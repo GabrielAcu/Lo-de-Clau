@@ -8,6 +8,9 @@ import RecipeManager from '../components/admin/RecipeManager'
 import PurchaseManager from '../components/admin/PurchaseManager'
 import InventoryManager from '../components/admin/InventoryManager'
 import SalesManager from '../components/admin/SalesManager'
+import FinancialDashboard from '../components/admin/FinancialDashboard'
+import ExpenseManager from '../components/admin/ExpenseManager'
+import ExpansionAdvisor from '../components/admin/ExpansionAdvisor'
 
 const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPOS = null }) => {
     // Si no se provee vista inicial, usamos 'grid_menu' para móviles y 'dashboard' para escritorio
@@ -122,6 +125,14 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
         <div className="grid-menu-container fade-in">
             <h2>Panel de Administración</h2>
             <div className="admin-grid-menu">
+                <button className="admin-grid-item" onClick={() => setActiveView('financial_dashboard')}>
+                    <div className="icon-wrapper">💰</div>
+                    <span>Finanzas</span>
+                </button>
+                <button className="admin-grid-item" onClick={() => setActiveView('expenses')}>
+                    <div className="icon-wrapper">🧾</div>
+                    <span>Gastos</span>
+                </button>
                 <button className="admin-grid-item" onClick={() => setActiveView('products')}>
                     <Package size={32} color="#667eea" />
                     <span>Productos</span>
@@ -146,9 +157,9 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
                     <ShoppingBag size={32} color="#58c762" />
                     <span>Compras</span>
                 </button>
-                <button className="admin-grid-item" onClick={() => setActiveView('dashboard')}>
-                    <div className="icon-wrapper">📊</div>
-                    <span>Reportes</span>
+                <button className="admin-grid-item" onClick={() => setActiveView('orders')}>
+                    <div className="icon-wrapper">🛍️</div>
+                    <span>Pedidos</span>
                 </button>
             </div>
         </div>
@@ -458,6 +469,13 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
                 <div className="content-wrapper">
                     {activeView === 'grid_menu' && renderGridMenu()}
                     {activeView === 'dashboard' && renderDashboard()}
+                    {activeView === 'financial_dashboard' && (
+                        <div>
+                            <FinancialDashboard />
+                            <ExpansionAdvisor />
+                        </div>
+                    )}
+                    {activeView === 'expenses' && <ExpenseManager />}
                     {activeView === 'orders' && renderOrders()}
                     {/* Sales View removed as redundant */}
                     {activeView === 'products' && renderProducts()}

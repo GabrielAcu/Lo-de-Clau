@@ -1,0 +1,211 @@
+.expansion-advisor {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+.expansion-advisor.loading {
+    text-align: center;
+    padding: 40px;
+    color: #ccc;
+}
+
+.expansion-advisor.no-recommendation {
+    text-align: center;
+    padding: 40px;
+}
+
+.expansion-advisor.no-recommendation .advisor-icon {
+    font-size: 3rem;
+    margin-bottom: 16px;
+}
+
+.expansion-advisor.no-recommendation h3 {
+    color: white;
+    margin: 0 0 8px 0;
+}
+
+.expansion-advisor.no-recommendation p {
+    color: #ccc;
+    margin: 0;
+}
+
+.advisor-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.advisor-header .advisor-icon {
+    font-size: 2rem;
+}
+
+.advisor-header h3 {
+    margin: 0;
+    color: white;
+    font-size: 1.3rem;
+}
+
+.capital-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: rgba(81, 207, 102, 0.1);
+    border-left: 4px solid #51cf66;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.capital-info .label {
+    color: #ccc;
+    font-size: 0.9rem;
+}
+
+.capital-info .value {
+    color: #51cf66;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.recommendation-card {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.expansion-advisor.recommended .recommendation-card {
+    border: 2px solid #4c6ef5;
+    animation: glow 2s ease-in-out infinite;
+}
+
+.expansion-advisor.not-ready .recommendation-card {
+    border: 2px solid #ffd93d;
+    opacity: 0.9;
+}
+
+@keyframes glow {
+
+    0%,
+    100% {
+        box-shadow: 0 0 5px rgba(76, 110, 245, 0.5);
+    }
+
+    50% {
+        box-shadow: 0 0 15px rgba(76, 110, 245, 0.8);
+    }
+}
+
+.recommendation-header {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.recommendation-header h4 {
+    margin: 0 0 8px 0;
+    color: #ccc;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.recommendation-header .category-name {
+    color: white;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.recommendation-stats {
+    margin-bottom: 16px;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+}
+
+.stat-row .stat-label {
+    color: #ccc;
+    font-size: 0.9rem;
+}
+
+.stat-row .stat-value {
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.stat-row .stat-value.investment {
+    color: #667eea;
+    font-size: 1.1rem;
+}
+
+.stat-row .stat-value.respaldo {
+    color: #51cf66;
+}
+
+.stat-row .stat-value.percent {
+    color: #4c6ef5;
+}
+
+.recommendation-message {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.recommendation-message.positive {
+    background: rgba(76, 110, 245, 0.1);
+    border-left: 4px solid #4c6ef5;
+}
+
+.recommendation-message.waiting {
+    background: rgba(255, 217, 61, 0.1);
+    border-left: 4px solid #ffd93d;
+}
+
+.recommendation-message p {
+    margin: 0;
+    color: white;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.recommendation-action {
+    text-align: center;
+}
+
+.btn-go-categories {
+    display: inline-block;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: transform 0.2s;
+}
+
+.btn-go-categories:hover {
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .expansion-advisor {
+        padding: 16px;
+    }
+
+    .recommendation-header .category-name {
+        font-size: 1.2rem;
+    }
+
+    .capital-info {
+        flex-direction: column;
+        gap: 8px;
+        text-align: center;
+    }
+}

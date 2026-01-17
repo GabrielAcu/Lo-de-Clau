@@ -1,11 +1,16 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
+import { calcularInversionInicial, getCapitalDisponible } from '../../utils/expansionCalculations';
+import InvestmentCalculator from './InvestmentCalculator';
+import { X } from 'lucide-react';
 import './CategoryManager.css';
 
 const CategoryManager = () => {
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [capitalDisponible, setCapitalDisponible] = useState(0);
+    const [selectedCategoryForCalc, setSelectedCategoryForCalc] = useState(null);
 
     useEffect(() => {
         loadCategories();
@@ -31,6 +36,13 @@ const CategoryManager = () => {
                         .select('*', { count: 'exact', head: true })
                         .eq('categoria_id', cat.id);
 
+                    // Calcular inversión inicial si está inactiva
+                    let inversionInicial = 0;
+                    if (!cat.activa) {
+                        const { inversionTotal } = await calcularInversionInicial(supabase, cat.id);
+                        inversionInicial = inversionTotal;
+                    }
+
                     // Calcular ventas del mes (si está activa)
                     let ventasMes = 0;
                     if (cat.activa) {
@@ -55,10 +67,15 @@ const CategoryManager = () => {
                     return {
                         ...cat,
                         productCount: productCount || 0,
-                        ventasMes
+                        ventasMes,
+                        inversionInicial
                     };
                 })
             );
+
+            // Obtener capital disponible
+            const capital = await getCapitalDisponible(supabase);
+            setCapitalDisponible(capital);
 
             setCategories(categoriesWithStats);
         } catch (err) {
@@ -111,6 +128,11 @@ const CategoryManager = () => {
             <div className="manager-header">
                 <h2>Gestión de Categorías</h2>
                 <p className="subtitle">Activa o desactiva categorías según el crecimiento de tu negocio</p>
+                {capitalDisponible > 0 && (
+                    <div className="capital-badge">
+                        💰 Capital Disponible: <strong>${capitalDisponible.toFixed(0)}</strong>
+                    </div>
+                )}
             </div>
 
             <div className="categories-grid">
@@ -150,10 +172,43 @@ const CategoryManager = () => {
                                         </span>
                                     </div>
                                 )}
+
+                                {!category.activa && category.inversionInicial > 0 && (
+                                    <>
+                                        <div className="stat">
+                                            <span className="stat-label">Inversión inicial:</span>
+                                            <span className="stat-value investment">
+                                                ${category.inversionInicial.toFixed(0)}
+                                            </span>
+                                        </div>
+                                        {capitalDisponible > 0 && (
+                                            <div className="stat">
+                                                <span className="stat-label">Estado:</span>
+                                                <span className={`stat-value ${category.inversionInicial <= capitalDisponible * 0.85
+                                                    ? 'recommended'
+                                                    : 'not-ready'
+                                                    }`}>
+                                                    {category.inversionInicial <= capitalDisponible * 0.85
+                                                        ? '💡 Recomendada'
+                                                        : `⏳ Faltan $${(category.inversionInicial - capitalDisponible).toFixed(0)}`
+                                                    }
+                                                </span>
+                                            </div>
+                                        )}
+                                    </>
+                                )}
                             </div>
                         </div>
 
                         <div className="category-actions">
+                            {!category.activa && (
+                                <button
+                                    className="btn-analyze"
+                                    onClick={() => setSelectedCategoryForCalc(category)}
+                                >
+                                    📊 Ver Análisis
+                                </button>
+                            )}
                             <button
                                 className={`btn-toggle ${category.activa ? 'deactivate' : 'activate'}`}
                                 onClick={() => toggleCategory(category.id, category.activa)}
@@ -164,6 +219,23 @@ const CategoryManager = () => {
                     </div>
                 ))}
             </div>
+
+            {selectedCategoryForCalc && (
+                <div className="modal-overlay">
+                    <div className="modal-card calculator-modal">
+                        <button
+                            onClick={() => setSelectedCategoryForCalc(null)}
+                            className="modal-close"
+                        >
+                            <X />
+                        </button>
+                        <InvestmentCalculator
+                            categoriaId={selectedCategoryForCalc.id}
+                            categoriaNombre={selectedCategoryForCalc.nombre}
+                        />
+                    </div>
+                </div>
+            )}
 
             <div className="manager-info">
                 <div className="info-card">

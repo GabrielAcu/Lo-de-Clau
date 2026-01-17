@@ -13,10 +13,10 @@ Crear un sistema de gestión integral para una pizzería que permita a la client
 
 ### Guías de Implementación por Sprint
 1. **[SPRINT_1.md](./SPRINT_1.md)** - Fundamentos Críticos (Precios + Categorías + BD)
-2. **[SPRINT_2.md](./SPRINT_2.md)** - Control Financiero (Dashboard + Gastos)
-3. **[SPRINT_3.md](./SPRINT_3.md)** - Inventario y Compras *(próximamente)*
-4. **[SPRINT_4.md](./SPRINT_4.md)** - Expansión Inteligente *(próximamente)*
-5. **[SPRINT_5.md](./SPRINT_5.md)** - Reportes y Refinamiento *(próximamente)*
+2. **[SPRINT_2.md](./SPRINT_2.md)** - Control Financiero (Dashboard + Gastos) ✅
+3. **[SPRINT_3.md](./SPRINT_3.md)** - Inventario y Compras
+4. **[SPRINT_4.md](./SPRINT_4.md)** - Expansión Inteligente
+5. **[SPRINT_5.md](./SPRINT_5.md)** - Reportes y Refinamiento
 
 ### Documentación Técnica
 - **[ARQUITECTURA.md](./ARQUITECTURA.md)** - Arquitectura técnica completa *(próximamente)*
@@ -27,8 +27,10 @@ Crear un sistema de gestión integral para una pizzería que permita a la client
 
 ### Estado Actual
 - ✅ Rama: `mobile-design`
-- ✅ Documentación creada
-- ⏳ Sprint 1 pendiente de inicio
+- ✅ Sprint 1: Completado
+- ✅ Sprint 2: Completado y testeado
+- ✅ Documentación Sprints 3-5: Creada
+- ⏳ Sprint 3: Pendiente de inicio
 
 ### Próximos Pasos
 1. Revisar [PLAN_GENERAL.md](./PLAN_GENERAL.md)

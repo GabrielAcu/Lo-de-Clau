@@ -1,0 +1,219 @@
+.investment-calculator {
+    padding: 16px;
+    color: #e0e0e0;
+}
+
+.investment-calculator.loading,
+.investment-calculator.error {
+    text-align: center;
+    padding: 40px;
+    font-size: 1.1rem;
+}
+
+.investment-calculator.error {
+    color: #ff6b6b;
+}
+
+.calculator-header {
+    text-align: center;
+    margin-bottom: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 16px;
+}
+
+.calculator-header h2 {
+    margin: 0 0 8px 0;
+    font-size: 1.5rem;
+    color: #fff;
+}
+
+.calculator-header h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    color: #667eea;
+}
+
+.section {
+    margin-bottom: 32px;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.section h4 {
+    margin: 0 0 16px 0;
+    color: #ccc;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Tabla de Insumos */
+.insumos-table {
+    overflow-x: auto;
+}
+
+.insumos-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.insumos-table th,
+.insumos-table td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 0.95rem;
+}
+
+.insumos-table th {
+    color: #888;
+    font-weight: 500;
+}
+
+.insumos-table td.subtotal {
+    text-align: right;
+    font-family: monospace;
+}
+
+.insumos-table tfoot td {
+    border-top: 2px solid rgba(255, 255, 255, 0.1);
+    border-bottom: none;
+    padding-top: 16px;
+}
+
+.insumos-table tfoot td.total {
+    text-align: right;
+    font-size: 1.2rem;
+    color: #ff6b6b;
+    font-weight: 700;
+}
+
+/* Proyecciones */
+.projection-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
+}
+
+.stat-box {
+    background: rgba(0, 0, 0, 0.2);
+    padding: 16px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.stat-box.highlight {
+    background: rgba(102, 126, 234, 0.1);
+    border: 1px solid rgba(102, 126, 234, 0.3);
+}
+
+.stat-box.highlight-green {
+    background: rgba(81, 207, 102, 0.1);
+    border: 1px solid rgba(81, 207, 102, 0.3);
+}
+
+.stat-box .stat-label {
+    display: block;
+    font-size: 0.85rem;
+    color: #aaa;
+    margin-bottom: 8px;
+}
+
+.stat-box .stat-value {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #fff;
+}
+
+/* ROI Grid */
+.roi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.roi-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.roi-icon {
+    font-size: 2.5rem;
+}
+
+.roi-data {
+    display: flex;
+    flex-direction: column;
+}
+
+.roi-label {
+    font-size: 0.9rem;
+    color: #aaa;
+}
+
+.roi-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.roi-hint {
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: 4px;
+}
+
+/* Summary */
+.summary-box {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    padding: 24px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.summary-box h5 {
+    margin: 0 0 16px 0;
+    font-size: 1.1rem;
+    color: #fff;
+}
+
+.summary-box ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 20px 0;
+}
+
+.summary-box ul li {
+    margin-bottom: 10px;
+    color: #ccc;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+    padding-bottom: 8px;
+}
+
+.summary-box ul li strong {
+    color: #fff;
+}
+
+.recommendation {
+    text-align: center;
+    font-weight: 600;
+    margin: 0;
+    padding: 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+@media (max-width: 600px) {
+    .roi-grid {
+        grid-template-columns: 1fr;
+    }
+}

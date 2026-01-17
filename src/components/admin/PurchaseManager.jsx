@@ -63,11 +63,24 @@ const PurchaseManager = () => {
             const cantidad = parseFloat(formData.cantidad);
             const costoTotal = parseFloat(formData.costo_total);
             const costoUnitario = costoTotal / cantidad;
+            const insumoId = parseInt(formData.insumo_id);
 
-            const { error } = await supabase
+            // Obtener información del insumo
+            const { data: insumo } = await supabase
+                .from('insumos')
+                .select('nombre, stock_actual')
+                .eq('id', insumoId)
+                .single();
+
+            if (!insumo) {
+                throw new Error('Insumo no encontrado');
+            }
+
+            // 1. Registrar la compra
+            const { error: compraError } = await supabase
                 .from('compras')
                 .insert({
-                    insumo_id: parseInt(formData.insumo_id),
+                    insumo_id: insumoId,
                     cantidad: cantidad,
                     costo_total: costoTotal,
                     costo_unitario: costoUnitario,
@@ -75,10 +88,38 @@ const PurchaseManager = () => {
                     fecha: formData.fecha
                 });
 
-            if (error) throw error;
+            if (compraError) throw compraError;
 
-            alert('✅ Compra registrada correctamente!\n\n' +
-                `Stock actualizado y costo unitario: $${costoUnitario.toFixed(2)}`);
+            // 2. Actualizar stock y costo unitario del insumo
+            const nuevoStock = insumo.stock_actual + cantidad;
+            const { error: stockError } = await supabase
+                .from('insumos')
+                .update({
+                    stock_actual: nuevoStock,
+                    costo_unitario: costoUnitario
+                })
+                .eq('id', insumoId);
+
+            if (stockError) throw stockError;
+
+            // 3. Registrar automáticamente como gasto
+            const { error: gastoError } = await supabase
+                .from('gastos')
+                .insert({
+                    categoria: '🌾 Insumos',
+                    descripcion: `Compra de ${insumo.nombre}`,
+                    monto: costoTotal,
+                    fecha: formData.fecha,
+                    proveedor: formData.proveedor || null,
+                    notas: `Compra de ${cantidad} unidades a $${costoUnitario.toFixed(2)} c/u`
+                });
+
+            if (gastoError) throw gastoError;
+
+            alert('✅ Compra registrada exitosamente!\n\n' +
+                `📦 Stock actualizado: ${insumo.stock_actual} → ${nuevoStock}\n` +
+                `💰 Costo unitario: $${costoUnitario.toFixed(2)}\n` +
+                `📊 Registrado como gasto: $${costoTotal.toFixed(2)}`);
 
             setShowModal(false);
             setFormData({

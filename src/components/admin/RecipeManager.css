@@ -450,3 +450,41 @@
         display: none !important;
     }
 }
+
+/* Estilos para indicadores de margen */
+.cost-summary .value.suggested {
+    color: #4c6ef5;
+    font-weight: 600;
+}
+
+.margin-excellent {
+    background: linear-gradient(135deg, #51cf66 0%, #2f9e44 100%);
+    color: white !important;
+    border-radius: 8px;
+    padding: 8px 12px;
+}
+
+.margin-good {
+    background: linear-gradient(135deg, #ffd93d 0%, #f9a825 100%);
+    color: #333 !important;
+    border-radius: 8px;
+    padding: 8px 12px;
+}
+
+.margin-low {
+    background: linear-gradient(135deg, #ff6b6b 0%, #c92a2a 100%);
+    color: white !important;
+    border-radius: 8px;
+    padding: 8px 12px;
+}
+
+.margin-warning {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 12px;
+    margin-top: 12px;
+    border-radius: 4px;
+    color: #856404;
+    font-size: 0.9rem;
+    grid-column: 1 / -1;
+}

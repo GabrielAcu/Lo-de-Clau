@@ -125,6 +125,26 @@ const RecipeManager = () => {
         }, 0);
     };
 
+    const calculateMargin = () => {
+        const totalCost = calculateTotalCost();
+        if (!selectedProduct?.precio || totalCost === 0) return 0;
+        return ((selectedProduct.precio - totalCost) / selectedProduct.precio) * 100;
+    };
+
+    const suggestedPrice = () => {
+        const totalCost = calculateTotalCost();
+        // Calcular precio con margen del 60% y redondear a $50
+        const priceWith60Margin = totalCost / 0.4;
+        return Math.ceil(priceWith60Margin / 50) * 50;
+    };
+
+    const getMarginStatus = () => {
+        const margin = calculateMargin();
+        if (margin >= 60) return { class: 'excellent', emoji: '✅', text: 'Excelente' };
+        if (margin >= 40) return { class: 'good', emoji: '⚠️', text: 'Aceptable' };
+        return { class: 'low', emoji: '❌', text: 'Bajo' };
+    };
+
     if (loading) {
         return <div className="recipe-manager loading">Cargando...</div>;
     }
@@ -256,8 +276,12 @@ const RecipeManager = () => {
                                             <span className="value">${calculateTotalCost().toFixed(2)}</span>
                                         </div>
                                         <div className="summary-item">
-                                            <span>Precio de Venta:</span>
+                                            <span>Precio de Venta Actual:</span>
                                             <span className="value">${selectedProduct.precio}</span>
+                                        </div>
+                                        <div className="summary-item">
+                                            <span>Precio Sugerido (60% margen):</span>
+                                            <span className="value suggested">${suggestedPrice()}</span>
                                         </div>
                                         <div className="summary-item highlight">
                                             <span>Ganancia por Unidad:</span>
@@ -265,14 +289,17 @@ const RecipeManager = () => {
                                                 ${(selectedProduct.precio - calculateTotalCost()).toFixed(2)}
                                             </span>
                                         </div>
-                                        <div className="summary-item highlight">
+                                        <div className={`summary-item highlight margin-${getMarginStatus().class}`}>
                                             <span>Margen de Ganancia:</span>
                                             <span className="value margin">
-                                                {selectedProduct.precio > 0
-                                                    ? ((selectedProduct.precio - calculateTotalCost()) / selectedProduct.precio * 100).toFixed(1)
-                                                    : 0}%
+                                                {getMarginStatus().emoji} {calculateMargin().toFixed(1)}% ({getMarginStatus().text})
                                             </span>
                                         </div>
+                                        {calculateMargin() < 60 && (
+                                            <div className="margin-warning">
+                                                ⚠️ El margen es menor al 60% recomendado. Considera ajustar el precio a ${suggestedPrice()}.
+                                            </div>
+                                        )}
                                     </div>
                                 </>
                             ) : (
