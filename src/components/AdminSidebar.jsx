@@ -13,6 +13,7 @@ const AdminSidebar = ({ activeView, setActiveView, isOpen, onClose, onBackToPOS 
         { id: 'orders', label: 'Pedidos', icon: ShoppingBag },
         { id: 'products', label: 'Productos', icon: Package },
         { id: 'recipes', label: 'Recetas', icon: ChefHat },
+        { id: 'base_recipes', label: 'Recetas Base', icon: ChefHat },
         { id: 'inventory', label: 'Inventario', icon: Warehouse },
         { id: 'purchases', label: 'Compras', icon: ShoppingCart },
         { id: 'pricing', label: 'Precios', icon: TrendingUp },

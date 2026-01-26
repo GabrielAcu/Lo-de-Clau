@@ -1,35 +1,46 @@
 
-import React from 'react'
-import Navbar from '../components/Navbar'
-import BackgroundVideo from '../components/BackgroundVideo'
-import Hero from '../components/Hero'
-import DailyMenu from '../components/DailyMenu'
-import ProductGrid from '../components/ProductGrid'
-import Footer from '../components/Footer'
-import FloatingActions from '../components/FloatingActions'
+import React from 'react';
+import Footer from '../components/Footer';
+
+import HeroCarousel from '../components/home/HeroCarousel';
+import AboutUs from '../components/home/AboutUs';
+import CategoryPills from '../components/home/CategoryPills';
+import ProductGrid from '../components/ProductGrid';
 
 const Home = () => {
     return (
-        <div className="app">
-            <Navbar />
-            <BackgroundVideo />
+        <div className="w-full pb-20 md:pb-0">
+            {/* Contenedor principal con padding responsivo */}
+            <div className="px-4 md:px-0">
 
-            <div className="page-content-wrapper home-grid">
-                <div className="grid-hero">
-                    <Hero />
+                {/* Hero Section */}
+                <HeroCarousel />
+
+                {/* Categories Navigation */}
+                <div className="mt-6">
+                    <h3 className="text-white font-bold text-lg mb-4 md:hidden">Categorías</h3>
+                    <CategoryPills />
                 </div>
-                <div className="grid-sidebar">
-                    <DailyMenu />
+
+                {/* About Us Section */}
+                <div className="mt-12 mb-8">
+                    <AboutUs />
                 </div>
-                <div className="grid-content">
+
+                {/* Main Content Grid for Desktop (Sidebar + Content) goes here in future phases */}
+
+                <div className="mt-8">
                     <ProductGrid />
                 </div>
+
             </div>
 
-            <Footer />
-            <FloatingActions />
+            {/* Footer */}
+            <div className="mt-12">
+                <Footer />
+            </div>
         </div>
-    )
-}
+    );
+};
 
-export default Home
+export default Home;

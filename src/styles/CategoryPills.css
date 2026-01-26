@@ -1,0 +1,51 @@
+.category-pills-container {
+    width: 100%;
+    padding: 10px 0;
+    margin-bottom: 20px;
+}
+
+.category-pills-scroll {
+    display: flex;
+    gap: 12px;
+    padding: 0 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+@media (min-width: 768px) {
+    .category-pills-scroll {
+        padding: 0 40px;
+        justify-content: center;
+        /* Center pills on desktop */
+    }
+}
+
+.category-pills-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.category-pill {
+    white-space: nowrap;
+    padding: 8px 20px;
+    border-radius: 25px;
+    border: none;
+    background: rgba(255, 255, 255, 0.1);
+    color: #ccc;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(5px);
+}
+
+.category-pill:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+}
+
+.category-pill.active {
+    background: #e44d26;
+    color: white;
+    box-shadow: 0 4px 10px rgba(228, 77, 38, 0.3);
+}

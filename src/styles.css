@@ -24,7 +24,8 @@ body {
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
-  background-color: #1a1a1a;
+  background-color: #121212;
+  /* Darker background for desktop contrast */
   /* Fix white background issue */
 }
 
@@ -1815,4 +1816,35 @@ body {
     color: #4CAF50;
     font-size: 1.2rem;
   }
+}
+
+/* =========================================
+   FIX: SELECT DROPDOWNS - DARK THEME
+   ========================================= */
+/* Global fix for all select dropdowns in admin */
+select option {
+  background-color: #1a1a2e;
+  color: #fff;
+  padding: 10px;
+}
+
+/* Admin form selects */
+.admin-form select option,
+.modal-card select option,
+.base-recipe-selector select option {
+  background-color: #1a1a2e;
+  color: #fff;
+}
+
+/* Ensure select elements have proper styling */
+select {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+select:focus {
+  outline: none;
+  border-color: #667eea;
+  background-color: rgba(255, 255, 255, 0.08);
 }

@@ -5,6 +5,7 @@ import { Plus, Edit, Trash2, X, Upload, TrendingUp, Package, ShoppingBag, Menu }
 import PricingCalculator from '../components/admin/PricingCalculator'
 import CategoryManager from '../components/admin/CategoryManager'
 import RecipeManager from '../components/admin/RecipeManager'
+import BaseRecipeManager from '../components/admin/BaseRecipeManager'
 import PurchaseManager from '../components/admin/PurchaseManager'
 import InventoryManager from '../components/admin/InventoryManager'
 import SalesManager from '../components/admin/SalesManager'
@@ -29,6 +30,7 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
     }, [initialView]);
     const [products, setProducts] = useState([])
     const [categories, setCategories] = useState([])
+    const [baseRecipes, setBaseRecipes] = useState([])
     const [orders, setOrders] = useState([])
     const [loading, setLoading] = useState(true)
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
@@ -41,7 +43,8 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
         descripcion: '',
         precio: '',
         categoria_id: '',
-        imagen_url: ''
+        imagen_url: '',
+        receta_base_id: ''
     })
     const toast = useToast()
 
@@ -75,6 +78,14 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
             setOrders(formattedOrders)
         }
         if (catData) setCategories(catData)
+
+        // Cargar recetas base
+        const { data: baseRecipesData } = await supabase
+            .from('recetas_base')
+            .select('*')
+            .order('nombre')
+        if (baseRecipesData) setBaseRecipes(baseRecipesData)
+
         setLoading(false)
     }
 
@@ -98,7 +109,8 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
             descripcion: product.descripcion || '',
             precio: product.precio,
             categoria_id: product.categoria_id,
-            imagen_url: product.imagen_url || ''
+            imagen_url: product.imagen_url || '',
+            receta_base_id: product.receta_base_id || ''
         })
         setIsModalOpen(true)
     }
@@ -110,14 +122,19 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
             descripcion: '',
             precio: '',
             categoria_id: categories[0]?.id || '',
-            imagen_url: ''
+            imagen_url: '',
+            receta_base_id: ''
         })
         setIsModalOpen(true)
     }
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-        const dataToSave = { ...formData, precio: parseFloat(formData.precio) }
+        const dataToSave = {
+            ...formData,
+            precio: parseFloat(formData.precio),
+            receta_base_id: formData.receta_base_id || null
+        }
 
         if (editingProduct) {
             await supabase.from('productos').update(dataToSave).eq('id', editingProduct.id)
@@ -459,6 +476,12 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
         </div>
     )
 
+    const renderBaseRecipes = () => (
+        <div className="fade-in">
+            <BaseRecipeManager />
+        </div>
+    )
+
     return (
         <div className={`admin-layout ${mobileEmbedded ? 'embedded' : ''}`}>
             {(!mobileEmbedded || onBackToPOS) && (
@@ -495,6 +518,7 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
                     {/* Sales View removed as redundant */}
                     {activeView === 'products' && renderProducts()}
                     {activeView === 'recipes' && renderRecipes()}
+                    {activeView === 'base_recipes' && renderBaseRecipes()}
                     {activeView === 'inventory' && renderInventory()}
                     {activeView === 'purchases' && renderPurchases()}
                     {activeView === 'pricing' && renderPricing()}
@@ -535,12 +559,27 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
                                 </select>
                                 <input
                                     type="number"
-                                    placeholder="Precio"
+                                    placeholder="Precio de Venta"
                                     value={formData.precio}
                                     onChange={e => setFormData({ ...formData, precio: e.target.value })}
                                     required
                                 />
                             </div>
+
+                            {/* Selector de Receta Base */}
+                            <select
+                                value={formData.receta_base_id}
+                                onChange={e => setFormData({ ...formData, receta_base_id: e.target.value })}
+                                style={{ marginBottom: '15px' }}
+                            >
+                                <option value="">🍕 Sin receta base (opcional)</option>
+                                {baseRecipes.map(recipe => (
+                                    <option key={recipe.id} value={recipe.id}>
+                                        {recipe.nombre} (Rinde: {recipe.rendimiento})
+                                    </option>
+                                ))}
+                            </select>
+
                             <input
                                 placeholder="URL de Imagen (Ej: https://...)"
                                 value={formData.imagen_url}

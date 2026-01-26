@@ -1,0 +1,50 @@
+.bottom-tab-nav {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 80px;
+    /* Taller for modern look */
+    background: white;
+    border-top-left-radius: 30px;
+    border-top-right-radius: 30px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding-bottom: 10px;
+    /* Safe area */
+    box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+}
+
+.tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: #999;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    width: 60px;
+}
+
+.icon-container {
+    padding: 8px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.tab-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+/* Active State */
+.tab-item.active {
+    color: #e44d26;
+}
+
+.tab-item.active .icon-container {
+    background: rgba(228, 77, 38, 0.1);
+    transform: translateY(-5px);
+}

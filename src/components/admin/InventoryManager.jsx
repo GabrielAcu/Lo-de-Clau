@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
+import UnitSelector from './UnitSelector';
 import './InventoryManager.css';
 
 const InventoryManager = () => {
@@ -8,17 +9,21 @@ const InventoryManager = () => {
     const [editingId, setEditingId] = useState(null);
     const [editStock, setEditStock] = useState('');
     const [showAddModal, setShowAddModal] = useState(false);
+    const [units, setUnits] = useState([]);
     const [newIngredient, setNewIngredient] = useState({
         nombre: '',
-        unidad: 'kg',
+        unidad_id: null,
+        unidad_preferida_id: null,
         stock_actual: '',
         stock_minimo: '',
         costo_unitario: '',
-        proveedor: ''
+        proveedor: '',
+        precio_compra: '' // Para calcular costo unitario automáticamente
     });
 
     useEffect(() => {
         loadIngredients();
+        loadUnits();
     }, []);
 
     const loadIngredients = async () => {
@@ -27,7 +32,11 @@ const InventoryManager = () => {
 
             const { data, error } = await supabase
                 .from('insumos')
-                .select('*')
+                .select(`
+                    *,
+                    unidad:unidad_id(id, nombre, abreviatura),
+                    unidad_preferida:unidad_preferida_id(id, nombre, abreviatura)
+                `)
                 .order('nombre');
 
             if (error) throw error;
@@ -36,6 +45,20 @@ const InventoryManager = () => {
             console.error('Error loading ingredients:', error);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const loadUnits = async () => {
+        try {
+            const { data, error } = await supabase
+                .from('unidades_medida')
+                .select('*')
+                .order('nombre');
+
+            if (error) throw error;
+            setUnits(data || []);
+        } catch (error) {
+            console.error('Error loading units:', error);
         }
     };
 
@@ -81,20 +104,27 @@ const InventoryManager = () => {
     const handleAddIngredient = async (e) => {
         e.preventDefault();
 
-        if (!newIngredient.nombre || !newIngredient.unidad || !newIngredient.stock_minimo) {
-            alert('Por favor completa los campos obligatorios');
+        if (!newIngredient.nombre || !newIngredient.unidad_id) {
+            alert('Por favor completa el nombre y la unidad del ingrediente');
             return;
         }
 
         try {
+            // Calcular costo unitario si se proporcionó cantidad y precio
+            let costoCalculado = parseFloat(newIngredient.costo_unitario) || 0;
+            if (newIngredient.stock_actual && newIngredient.precio_compra) {
+                costoCalculado = parseFloat(newIngredient.precio_compra) / parseFloat(newIngredient.stock_actual);
+            }
+
             const { error } = await supabase
                 .from('insumos')
                 .insert({
                     nombre: newIngredient.nombre,
-                    unidad: newIngredient.unidad,
+                    unidad_id: newIngredient.unidad_id,
+                    unidad_preferida_id: newIngredient.unidad_preferida_id || newIngredient.unidad_id,
                     stock_actual: parseFloat(newIngredient.stock_actual) || 0,
-                    stock_minimo: parseFloat(newIngredient.stock_minimo),
-                    costo_unitario: parseFloat(newIngredient.costo_unitario) || 0,
+                    stock_minimo: parseFloat(newIngredient.stock_minimo) || 0,
+                    costo_unitario: costoCalculado,
                     proveedor: newIngredient.proveedor || null
                 });
 
@@ -104,7 +134,8 @@ const InventoryManager = () => {
             setShowAddModal(false);
             setNewIngredient({
                 nombre: '',
-                unidad: 'kg',
+                unidad_id: null,
+                unidad_preferida_id: null,
                 stock_actual: '',
                 stock_minimo: '',
                 costo_unitario: '',
@@ -173,11 +204,11 @@ const InventoryManager = () => {
                                     <div key={item.id} className="alert-item">
                                         <span>{item.nombre}</span>
                                         <span className="stock-value">
-                                            {item.stock_actual} {item.unidad}
+                                            {item.stock_actual} {item.unidad?.abreviatura}
                                             <small> (mínimo: {item.stock_minimo})</small>
                                         </span>
                                         <span className="reorder-suggestion">
-                                            Comprar: {getReorderQuantity(item).toFixed(2)} {item.unidad}
+                                            Comprar: {getReorderQuantity(item).toFixed(2)} {item.unidad?.abreviatura}
                                         </span>
                                     </div>
                                 ))}
@@ -196,11 +227,11 @@ const InventoryManager = () => {
                                     <div key={item.id} className="alert-item">
                                         <span>{item.nombre}</span>
                                         <span className="stock-value">
-                                            {item.stock_actual} {item.unidad}
+                                            {item.stock_actual} {item.unidad?.abreviatura}
                                             <small> (mínimo: {item.stock_minimo})</small>
                                         </span>
                                         <span className="reorder-suggestion">
-                                            Comprar: {getReorderQuantity(item).toFixed(2)} {item.unidad}
+                                            Comprar: {getReorderQuantity(item).toFixed(2)} {item.unidad?.abreviatura}
                                         </span>
                                     </div>
                                 ))}
@@ -254,16 +285,16 @@ const InventoryManager = () => {
                                                     onChange={(e) => setEditStock(e.target.value)}
                                                     autoFocus
                                                 />
-                                                <span className="unit">{ingredient.unidad}</span>
+                                                <span className="unit">{ingredient.unidad?.abreviatura}</span>
                                             </div>
                                         ) : (
                                             <span className="stock-value">
-                                                {ingredient.stock_actual} {ingredient.unidad}
+                                                {ingredient.stock_actual} {ingredient.unidad_preferida?.abreviatura || ingredient.unidad?.abreviatura}
                                             </span>
                                         )}
                                     </td>
-                                    <td>{ingredient.stock_minimo} {ingredient.unidad}</td>
-                                    <td>${ingredient.costo_unitario?.toFixed(2) || '0.00'}/{ingredient.unidad}</td>
+                                    <td>{ingredient.stock_minimo} {ingredient.unidad?.abreviatura}</td>
+                                    <td>${ingredient.costo_unitario?.toFixed(2) || '0.00'}/{ingredient.unidad?.abreviatura}</td>
                                     <td className="total-value">${totalValue.toFixed(2)}</td>
                                     <td>
                                         {isEditing ? (
@@ -343,12 +374,12 @@ const InventoryManager = () => {
                                                 onChange={(e) => setEditStock(e.target.value)}
                                                 autoFocus
                                             />
-                                            <span className="unit">{ingredient.unidad}</span>
+                                            <span className="unit">{ingredient.unidad?.abreviatura}</span>
                                         </div>
                                     ) : (
                                         <div className="mobile-stock-info">
                                             <span className="stock-value large">
-                                                {ingredient.stock_actual} <small>{ingredient.unidad}</small>
+                                                {ingredient.stock_actual} <small>{ingredient.unidad_preferida?.abreviatura || ingredient.unidad?.abreviatura}</small>
                                             </span>
                                             <span className="stock-min">Min: {ingredient.stock_minimo}</span>
                                         </div>
@@ -402,61 +433,76 @@ const InventoryManager = () => {
                                 <div className="form-group">
                                     <label>Unidad de Medida *</label>
                                     <select
-                                        value={newIngredient.unidad}
-                                        onChange={(e) => setNewIngredient({ ...newIngredient, unidad: e.target.value })}
+                                        value={newIngredient.unidad_id || ''}
+                                        onChange={(e) => setNewIngredient({ ...newIngredient, unidad_id: parseInt(e.target.value) })}
                                         required
                                     >
-                                        <option value="kg">Kilogramos (kg)</option>
-                                        <option value="litros">Litros</option>
-                                        <option value="unidades">Unidades</option>
-                                        <option value="gramos">Gramos (g)</option>
-                                        <option value="ml">Mililitros (ml)</option>
+                                        <option value="">-- Selecciona una unidad --</option>
+                                        {units.map(unit => (
+                                            <option key={unit.id} value={unit.id}>
+                                                {unit.nombre} ({unit.abreviatura})
+                                            </option>
+                                        ))}
                                     </select>
                                 </div>
                             </div>
 
                             <div className="form-row">
                                 <div className="form-group">
-                                    <label>Stock Inicial</label>
-                                    <input
-                                        type="number"
-                                        step="0.01"
-                                        placeholder="0"
-                                        value={newIngredient.stock_actual}
-                                        onChange={(e) => setNewIngredient({ ...newIngredient, stock_actual: e.target.value })}
-                                    />
-                                    <small className="hint">Cantidad que tienes ahora</small>
-                                </div>
-
-                                <div className="form-group">
-                                    <label>Stock Mínimo *</label>
-                                    <input
-                                        type="number"
-                                        step="0.01"
-                                        placeholder="Ej: 5"
-                                        value={newIngredient.stock_minimo}
-                                        onChange={(e) => setNewIngredient({ ...newIngredient, stock_minimo: e.target.value })}
-                                        required
-                                    />
-                                    <small className="hint">Para recibir alertas</small>
+                                    <label>Unidad Preferida (opcional)</label>
+                                    <select
+                                        value={newIngredient.unidad_preferida_id || ''}
+                                        onChange={(e) => setNewIngredient({ ...newIngredient, unidad_preferida_id: e.target.value ? parseInt(e.target.value) : null })}
+                                        disabled={!newIngredient.unidad_id}
+                                    >
+                                        <option value="">Misma que la unidad base</option>
+                                        {units
+                                            .filter(u => {
+                                                const baseUnit = units.find(unit => unit.id === newIngredient.unidad_id);
+                                                return baseUnit && u.categoria_id === baseUnit.categoria_id && u.id !== newIngredient.unidad_id;
+                                            })
+                                            .map(unit => (
+                                                <option key={unit.id} value={unit.id}>
+                                                    {unit.nombre} ({unit.abreviatura})
+                                                </option>
+                                            ))
+                                        }
+                                    </select>
+                                    <small className="hint">Para mostrar en otra unidad (ej: litros → cc)</small>
                                 </div>
                             </div>
 
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label>Costo Unitario (opcional)</label>
-                                    <input
-                                        type="number"
-                                        step="0.01"
-                                        placeholder="0"
-                                        value={newIngredient.costo_unitario}
-                                        onChange={(e) => setNewIngredient({ ...newIngredient, costo_unitario: e.target.value })}
-                                    />
-                                    <small className="hint">Se actualizará con las compras</small>
+                            <div className="form-section" style={{ marginTop: '20px', paddingTop: '20px', borderTop: '2px solid rgba(255,255,255,0.1)' }}>
+                                <h4 style={{ margin: '0 0 15px 0', color: '#fff', fontSize: '15px' }}>📦 Primera Compra (opcional pero recomendado)</h4>
+
+                                <div className="form-row">
+                                    <div className="form-group">
+                                        <label>Cantidad Comprada</label>
+                                        <input
+                                            type="number"
+                                            step="0.01"
+                                            placeholder="Ej: 25"
+                                            value={newIngredient.stock_actual}
+                                            onChange={(e) => setNewIngredient({ ...newIngredient, stock_actual: e.target.value })}
+                                        />
+                                        <small className="hint">¿Cuánto compraste? (ej: 25 kg, 30 unidades)</small>
+                                    </div>
+
+                                    <div className="form-group">
+                                        <label>Precio Total Pagado</label>
+                                        <input
+                                            type="number"
+                                            step="0.01"
+                                            placeholder="Ej: 10000"
+                                            value={newIngredient.precio_compra}
+                                            onChange={(e) => setNewIngredient({ ...newIngredient, precio_compra: e.target.value })}
+                                        />
+                                        <small className="hint">¿Cuánto pagaste en total?</small>
+                                    </div>
                                 </div>
 
                                 <div className="form-group">
-                                    <label>Proveedor (opcional)</label>
+                                    <label>Proveedor</label>
                                     <input
                                         type="text"
                                         placeholder="Ej: Molino San José"
@@ -464,6 +510,24 @@ const InventoryManager = () => {
                                         onChange={(e) => setNewIngredient({ ...newIngredient, proveedor: e.target.value })}
                                     />
                                 </div>
+                            </div>
+
+                            {newIngredient.stock_actual && newIngredient.precio_compra && (
+                                <div className="info-card" style={{ background: 'rgba(76, 175, 80, 0.1)', border: '1px solid rgba(76, 175, 80, 0.3)', borderRadius: '8px', padding: '15px', marginTop: '15px' }}>
+                                    <h4 style={{ margin: '0 0 10px 0', color: '#4CAF50', fontSize: '14px' }}>✅ Cálculo Automático</h4>
+                                    <p style={{ margin: '0', color: '#ccc', fontSize: '13px', lineHeight: '1.5' }}>
+                                        <strong>Stock inicial:</strong> {newIngredient.stock_actual} {units.find(u => u.id === parseInt(newIngredient.unidad_id))?.abreviatura || ''}<br />
+                                        <strong>Costo unitario:</strong> ${newIngredient.precio_compra && newIngredient.stock_actual ? (parseFloat(newIngredient.precio_compra) / parseFloat(newIngredient.stock_actual)).toFixed(2) : '0'} por {units.find(u => u.id === parseInt(newIngredient.unidad_id))?.abreviatura || 'unidad'}
+                                    </p>
+                                </div>
+                            )}
+
+                            <div className="info-card" style={{ background: 'rgba(33, 150, 243, 0.1)', border: '1px solid rgba(33, 150, 243, 0.3)', borderRadius: '8px', padding: '15px', marginTop: '15px' }}>
+                                <h4 style={{ margin: '0 0 10px 0', color: '#2196F3', fontSize: '14px' }}>ℹ️ Información</h4>
+                                <p style={{ margin: '0', color: '#ccc', fontSize: '13px', lineHeight: '1.5' }}>
+                                    Si completas la primera compra, el sistema calculará automáticamente el costo unitario y establecerá tu stock inicial.<br />
+                                    <strong>Ejemplo:</strong> Compraste 25kg por $10,000 → Costo: $400/kg, Stock: 25kg
+                                </p>
                             </div>
 
                             <div className="modal-actions">

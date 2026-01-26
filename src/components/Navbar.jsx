@@ -1,13 +1,17 @@
 import React, { useState } from 'react';
-import { Menu, X, User, LogOut, LayoutDashboard } from 'lucide-react';
+import { Menu, X, User, LogOut, LayoutDashboard, ShoppingCart } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-
+import { useCart } from '../context/CartContext';
 
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
     const { user, signOut, isAdmin } = useAuth(); // Destructure isAdmin
+    const { setIsCartOpen } = useCart();
+
+    const openCart = () => setIsCartOpen(true);
+
     const location = useLocation();
     const isHome = location.pathname === '/';
 
@@ -32,7 +36,7 @@ const Navbar = () => {
     };
 
     return (
-        <header className="pagina-header">
+        <header className="pagina-header hidden md:flex">
             <div className="header-logo-container">
                 <Link to="/">
                     <img
@@ -54,6 +58,17 @@ const Navbar = () => {
                             <li><a href="#contacto" onClick={() => setIsOpen(false)}>Contacto</a></li>
                         </>
                     )}
+
+                    {/* Cart Trigger */}
+                    <li>
+                        <button
+                            onClick={openCart}
+                            className="flex items-center gap-2 text-dark font-bold hover:text-primary transition-colors"
+                        >
+                            <ShoppingCart size={20} />
+                            <span>Carrito</span>
+                        </button>
+                    </li>
 
                     {user ? (
                         <>

@@ -56,15 +56,12 @@ const ExecutiveDashboard = ({ setActiveView }) => {
                 pedidosHoy
             });
 
-            // 3. Alertas de Stock Bajo (Simulando checkeo rápido)
-            // Esto idealmente vendría de una vista o función helper ligera
+            // 3. Alertas de Stock Bajo
             const { data: stockBajo } = await supabase
                 .from('insumos')
-                .select('nombre, stock_actual, stock_minimo')
-                .lt('stock_actual', supabase.raw('stock_minimo')); // Supabase raw check or simplified logic
+                .select('nombre, stock_actual, stock_minimo');
 
-            // Mejor usamos la helper si la expusimos, sino fetch simple
-            // Fetch simple for alerts
+            // Filtrar en JavaScript en lugar de usar supabase.raw
             const lowStockAlerts = (stockBajo || [])
                 .filter(i => i.stock_actual < i.stock_minimo)
                 .map(i => ({ type: 'stock', message: `Stock bajo: ${i.nombre} (${i.stock_actual}kg)`, key: i.nombre }));
