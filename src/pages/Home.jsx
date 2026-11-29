@@ -36,7 +36,7 @@ const Home = () => {
             </div>
 
             {/* Footer */}
-            <div className="mt-12">
+            <div id="contacto" className="mt-12">
                 <Footer />
             </div>
         </div>

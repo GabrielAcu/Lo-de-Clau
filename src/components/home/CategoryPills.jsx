@@ -4,6 +4,19 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { Loader2 } from 'lucide-react';
 
+const FALLBACK_ICONS = {
+    pizzas: '/2018/08/icono-pizza.svg',
+    empanadas: '/2018/08/icono-empanada.svg',
+    guarniciones: '/2018/08/icono-guarniciones.svg',
+    'platos caseros': '/2018/08/icono-platos.svg',
+    postres: '/2018/08/icono-postres.svg'
+};
+
+const getCategoryIconSrc = (cat) => {
+    if (cat.icono) return cat.icono;
+    return FALLBACK_ICONS[cat.nombre?.toLowerCase()] || null;
+};
+
 const CategoryPills = () => {
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -41,9 +54,12 @@ const CategoryPills = () => {
                         to={`/category/${cat.id}`}
                         className="flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/10 px-4 py-2 rounded-full whitespace-nowrap text-white hover:bg-white/20 transition-colors flex-grow justify-center"
                     >
-                        {/* Use icon from DB if available, else placeholder or first letter */}
                         <span className="text-lg">
-                            {cat.icono ? <img src={cat.icono} className="w-5 h-5 invert" alt="" /> : '🍽️'}
+                            {getCategoryIconSrc(cat) ? (
+                                <img src={getCategoryIconSrc(cat)} className="w-5 h-5 invert" alt="" />
+                            ) : (
+                                '🥪'
+                            )}
                         </span>
                         <span className="font-medium text-sm">{cat.nombre}</span>
                     </Link>
@@ -63,9 +79,12 @@ const CategoryPills = () => {
                         to={`/category/${cat.id}`}
                         className="flex flex-col items-center justify-center bg-card-dark/50 hover:bg-card-dark p-4 rounded-xl border border-white/5 transition-all group"
                     >
-                        {/* Icon handling */}
                         <span className="text-3xl mb-2 group-hover:scale-110 transition-transform">
-                            {cat.icono ? <img src={cat.icono} className="w-8 h-8 invert" alt="" /> : '🍽️'}
+                            {getCategoryIconSrc(cat) ? (
+                                <img src={getCategoryIconSrc(cat)} className="w-8 h-8 invert" alt="" />
+                            ) : (
+                                '🥪'
+                            )}
                         </span>
                         <span className="font-medium text-gray-200">{cat.nombre}</span>
                     </Link>

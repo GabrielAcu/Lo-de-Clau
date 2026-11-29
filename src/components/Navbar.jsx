@@ -1,126 +1,127 @@
-import React, { useState } from 'react';
-import { Menu, X, User, LogOut, LayoutDashboard, ShoppingCart } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import React from 'react';
+import { User, LogOut, LayoutDashboard, ShoppingCart } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 
-
 const Navbar = () => {
-    const [isOpen, setIsOpen] = useState(false);
-    const { user, signOut, isAdmin } = useAuth(); // Destructure isAdmin
-    const { setIsCartOpen } = useCart();
-
-    const openCart = () => setIsCartOpen(true);
-
+    const { user, signOut, isAdmin } = useAuth();
+    const { cart, setIsCartOpen } = useCart();
     const location = useLocation();
-    const isHome = location.pathname === '/';
+    const navigate = useNavigate();
 
-    const AdminLink = () => {
-        if (!isAdmin) return null;
-        return (
-            <li>
-                <Link
-                    to="/admin"
-                    onClick={() => setIsOpen(false)}
-                    style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#e44d26' }}
-                >
-                    <LayoutDashboard size={18} /> Admin
-                </Link>
-            </li>
-        );
+    const isHome = location.pathname === '/';
+    const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+
+    const handleScrollTo = (id) => {
+        if (!isHome) {
+            navigate('/');
+            setTimeout(() => {
+                document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+            }, 150);
+        } else {
+            document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+        }
     };
 
     const handleLogout = async () => {
         await signOut();
-        setIsOpen(false);
+        navigate('/');
     };
 
     return (
-        <header className="pagina-header hidden md:flex">
-            <div className="header-logo-container">
-                <Link to="/">
+        <header className="hidden md:block w-full bg-[#121212]/80 backdrop-blur-xl border-b border-white/10 shadow-lg">
+            <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+                {/* Brand / Logo */}
+                <Link to="/" className="flex items-center gap-3 group">
                     <img
-                        src="/img/logo-removebg-preview.png"
-                        alt="Lo de Clau Logo"
-                        className="header-logo"
+                        src="/img/logoBlanco-removebg-preview.png"
+                        alt="Lo de Clau"
+                        className="w-12 h-12 object-contain transition-transform duration-300 group-hover:scale-105"
                     />
+                    <div className="flex flex-col leading-tight">
+                        <span className="text-xl font-bold text-white tracking-wide">Lo de Clau</span>
+                        <span className="text-[11px] uppercase tracking-widest text-[#e44d26] font-semibold">
+                            Comidas Caseras
+                        </span>
+                    </div>
                 </Link>
-            </div>
 
-            <nav className={`header-menu ${isOpen ? 'active' : ''}`}>
-                <ul>
-                    <li><Link to="/" onClick={() => setIsOpen(false)}>Inicio</Link></li>
+                {/* Center Navigation */}
+                <nav className="flex items-center gap-8">
+                    <Link
+                        to="/"
+                        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                        className={`text-sm font-semibold transition-colors ${
+                            isHome ? 'text-white' : 'text-gray-300 hover:text-white'
+                        }`}
+                    >
+                        Inicio
+                    </Link>
 
-                    {isHome && (
-                        <>
-                            <li><a href="#menu" onClick={() => setIsOpen(false)}>Menú</a></li>
-                            <li><a href="#diario" onClick={() => setIsOpen(false)}>Menú del Día</a></li>
-                            <li><a href="#contacto" onClick={() => setIsOpen(false)}>Contacto</a></li>
-                        </>
-                    )}
+                    <button
+                        type="button"
+                        onClick={() => handleScrollTo('menu')}
+                        className="text-sm font-semibold text-gray-300 hover:text-white transition-colors bg-transparent border-0 cursor-pointer"
+                    >
+                        Menú
+                    </button>
 
-                    {/* Cart Trigger */}
-                    <li>
-                        <button
-                            onClick={openCart}
-                            className="flex items-center gap-2 text-dark font-bold hover:text-primary transition-colors"
+                    <button
+                        type="button"
+                        onClick={() => handleScrollTo('contacto')}
+                        className="text-sm font-semibold text-gray-300 hover:text-white transition-colors bg-transparent border-0 cursor-pointer"
+                    >
+                        Contacto
+                    </button>
+                </nav>
+
+                {/* Right Actions */}
+                <div className="flex items-center gap-3">
+                    <button
+                        type="button"
+                        onClick={() => setIsCartOpen(true)}
+                        className="relative flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-white text-sm font-semibold transition-all cursor-pointer"
+                    >
+                        <ShoppingCart size={18} className="text-[#e44d26]" />
+                        <span>Carrito</span>
+                        {cartCount > 0 && (
+                            <span className="ml-0.5 min-w-[20px] h-5 px-1.5 rounded-full bg-[#e44d26] text-white text-xs font-bold flex items-center justify-center">
+                                {cartCount}
+                            </span>
+                        )}
+                    </button>
+
+                    {isAdmin && (
+                        <Link
+                            to="/pos"
+                            className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#e44d26] hover:bg-[#cf3f1a] text-white text-sm font-semibold shadow-md shadow-[#e44d26]/20 transition-all"
                         >
-                            <ShoppingCart size={20} />
-                            <span>Carrito</span>
-                        </button>
-                    </li>
+                            <LayoutDashboard size={17} />
+                            <span>Panel Admin</span>
+                        </Link>
+                    )}
 
                     {user ? (
-                        <>
-                            {/* <li><Link to="/profile" onClick={() => setIsOpen(false)}>Mi Perfil</Link></li> */}
-                            {user && (
-                                <>
-                                    {/* Using explicit role check from context would be cleaner if destructured, but we can rely on verifying user/profile */}
-                                    {/* Link to Admin if profile says admin. We need to get profile or isAdmin from useAuth() destructuring above */}
-                                    <AdminLink />
-                                </>
-                            )}
-                            <li>
-                                <button
-                                    onClick={handleLogout}
-                                    style={{
-                                        background: 'none',
-                                        border: 'none',
-                                        color: '#333',
-                                        cursor: 'pointer',
-                                        fontWeight: 'bold',
-                                        fontFamily: 'inherit',
-                                        fontSize: '1.2rem',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '5px'
-                                    }}
-                                >
-                                    <LogOut size={18} /> Salir
-                                </button>
-                            </li>
-                        </>
+                        <button
+                            type="button"
+                            onClick={handleLogout}
+                            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-gray-300 hover:text-white hover:bg-white/10 text-sm font-medium transition-all bg-transparent border border-white/10 cursor-pointer"
+                            title="Cerrar sesión"
+                        >
+                            <LogOut size={16} />
+                            <span>Salir</span>
+                        </button>
                     ) : (
-                        <li>
-                            <Link
-                                to="/login"
-                                onClick={() => setIsOpen(false)}
-                                style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#e44d26' }}
-                            >
-                                <User size={18} /> Ingresar
-                            </Link>
-                        </li>
+                        <Link
+                            to="/login"
+                            className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#e44d26] hover:bg-[#cf3f1a] text-white text-sm font-semibold transition-all"
+                        >
+                            <User size={17} />
+                            <span>Ingresar</span>
+                        </Link>
                     )}
-                </ul>
-            </nav>
-
-            <div className="header-spacer">
-                <button
-                    className="menu-toggle"
-                    onClick={() => setIsOpen(!isOpen)}
-                >
-                    {isOpen ? <X size={24} /> : <Menu size={24} />}
-                </button>
+                </div>
             </div>
         </header>
     );
