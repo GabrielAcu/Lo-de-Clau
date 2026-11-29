@@ -7,6 +7,7 @@ import Register from './pages/Register'
 import AdminDashboard from './pages/AdminDashboard'
 import POSPage from './pages/POSPage'
 import CategoryPage from './pages/CategoryPage'
+import OrderTrackingPage from './pages/OrderTrackingPage'
 import ProtectedRoute from './components/ProtectedRoute'
 import Cart from './components/Cart'
 import AppLayout from './layouts/AppLayout'
@@ -18,6 +19,7 @@ function App() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/category/:id" element={<CategoryPage />} />
+          <Route path="/pedido/:id" element={<OrderTrackingPage />} />
         </Route>
 
         <Route path="/login" element={<Login />} />
