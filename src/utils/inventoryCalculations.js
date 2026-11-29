@@ -72,68 +72,6 @@ export const generarListaCompras = async (supabase) => {
 };
 
 /**
- * Calcular stock necesario para N ventas de un producto
- * @param {Object} supabase - Cliente de Supabase
- * @param {number} productoId - ID del producto
- * @param {number} cantidadVentas - Cantidad de ventas proyectadas
- * @returns {Array} Stock necesario por insumo
- */
-export const calcularStockNecesario = async (supabase, productoId, cantidadVentas) => {
-    try {
-        const { data: receta, error } = await supabase
-            .from('recetas')
-            .select('insumo_id, cantidad, insumos(nombre, unidad, stock_actual)')
-            .eq('producto_id', productoId);
-
-        if (error) {
-            console.error('Error al obtener receta:', error);
-            return [];
-        }
-
-        return receta.map(item => ({
-            insumo_id: item.insumo_id,
-            nombre: item.insumos.nombre,
-            unidad: item.insumos.unidad,
-            cantidad_por_unidad: item.cantidad,
-            cantidad_necesaria: item.cantidad * cantidadVentas,
-            stock_actual: item.insumos.stock_actual,
-            suficiente: item.insumos.stock_actual >= (item.cantidad * cantidadVentas)
-        }));
-    } catch (error) {
-        console.error('Error en calcularStockNecesario:', error);
-        return [];
-    }
-};
-
-/**
- * Calcular costo total de una receta
- * @param {Object} supabase - Cliente de Supabase
- * @param {number} productoId - ID del producto
- * @returns {number} Costo total de producción
- */
-export const calcularCostoReceta = async (supabase, productoId) => {
-    try {
-        const { data: receta, error } = await supabase
-            .from('recetas')
-            .select('cantidad, insumos(costo_unitario)')
-            .eq('producto_id', productoId);
-
-        if (error || !receta) {
-            console.error('Error al calcular costo:', error);
-            return 0;
-        }
-
-        return receta.reduce((total, item) => {
-            const costoUnitario = item.insumos?.costo_unitario || 0;
-            return total + (item.cantidad * costoUnitario);
-        }, 0);
-    } catch (error) {
-        console.error('Error en calcularCostoReceta:', error);
-        return 0;
-    }
-};
-
-/**
  * Obtener todos los insumos con su estado de stock
  * @param {Object} supabase - Cliente de Supabase
  * @returns {Array} Lista de insumos con estado

@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { LayoutDashboard, Package, Calendar, Settings, LogOut, ShoppingBag, DollarSign, FolderTree, ChefHat, ShoppingCart, Warehouse, Receipt, TrendingUp, BarChart3 } from 'lucide-react';
+import { LayoutDashboard, Package, Calendar, Settings, LogOut, ShoppingBag, DollarSign, FolderTree, ShoppingCart, Warehouse, Receipt, TrendingUp, BarChart3 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 
@@ -12,8 +12,6 @@ const AdminSidebar = ({ activeView, setActiveView, isOpen, onClose, onBackToPOS 
         { id: 'expenses', label: 'Gastos', icon: Receipt },
         { id: 'orders', label: 'Pedidos', icon: ShoppingBag },
         { id: 'products', label: 'Productos', icon: Package },
-        { id: 'recipes', label: 'Recetas', icon: ChefHat },
-        { id: 'base_recipes', label: 'Recetas Base', icon: ChefHat },
         { id: 'inventory', label: 'Inventario', icon: Warehouse },
         { id: 'purchases', label: 'Compras', icon: ShoppingCart },
         { id: 'pricing', label: 'Precios', icon: TrendingUp },

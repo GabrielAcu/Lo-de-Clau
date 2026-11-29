@@ -387,7 +387,6 @@ const PurchaseManager = () => {
                                     <li>✅ Se sumará el stock al inventario</li>
                                     <li>✅ Se actualizará el costo unitario del ingrediente</li>
                                     <li>✅ Se registrará automáticamente como gasto</li>
-                                    <li>✅ Se recalcularán los costos de todas las recetas que usen este ingrediente</li>
                                 </ul>
                             </div>
 

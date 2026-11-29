@@ -17,17 +17,17 @@ export const getCapitalDisponible = async (supabase) => {
 };
 
 /**
- * Calcular inversión inicial necesaria para una categoría
- * @param {Object} supabase - Cliente de Supabase
+ * Calcular inversión inicial estimada para una categoría (sin recetas)
+ * Estima el costo de producir un lote inicial de 20 unidades por producto.
+ * @param {Object} db - Cliente de base de datos
  * @param {number} categoriaId - ID de la categoría
  * @returns {Object} Inversión total y desglose
  */
-export const calcularInversionInicial = async (supabase, categoriaId) => {
+export const calcularInversionInicial = async (db, categoriaId) => {
     try {
-        // Obtener productos de la categoría
-        const { data: productos, error: prodError } = await supabase
+        const { data: productos, error: prodError } = await db
             .from('productos')
-            .select('id, nombre')
+            .select('id, nombre, costo_produccion, precio')
             .eq('categoria_id', categoriaId);
 
         if (prodError) throw prodError;
@@ -39,69 +39,25 @@ export const calcularInversionInicial = async (supabase, categoriaId) => {
             };
         }
 
-        // Mapa para acumular insumos necesarios
-        const insumosNecesarios = new Map();
-
-        // Para cada producto, obtener su receta
-        for (const producto of productos) {
-            const { data: receta, error: recetaError } = await supabase
-                .from('recetas')
-                .select(`
-          insumo_id,
-          cantidad,
-          insumos (
-            nombre,
-            unidad,
-            costo_unitario,
-            stock_minimo
-          )
-        `)
-                .eq('producto_id', producto.id);
-
-            if (recetaError) {
-                console.error(`Error al obtener receta de ${producto.nombre}:`, recetaError);
-                continue;
-            }
-
-            if (!receta || receta.length === 0) {
-                console.warn(`Producto ${producto.nombre} no tiene receta definida`);
-                continue;
-            }
-
-            // Acumular insumos necesarios
-            receta.forEach(item => {
-                const insumoId = item.insumo_id;
-                const stockMinimo = item.insumos?.stock_minimo || 0;
-                const costoUnitario = item.insumos?.costo_unitario || 0;
-
-                if (!insumosNecesarios.has(insumoId)) {
-                    insumosNecesarios.set(insumoId, {
-                        nombre: item.insumos?.nombre || 'Desconocido',
-                        cantidad: stockMinimo,
-                        costo_unitario: costoUnitario,
-                        unidad: item.insumos?.unidad || 'u'
-                    });
-                }
-            });
-        }
-
-        // Calcular inversión total
+        const loteInicial = 20;
         let inversionTotal = 0;
         const detalleInversion = [];
 
-        insumosNecesarios.forEach(insumo => {
-            const costo = insumo.cantidad * insumo.costo_unitario;
+        productos.forEach(producto => {
+            const costoUnitario = parseFloat(producto.costo_produccion) || 0;
+            if (costoUnitario <= 0) return;
+
+            const costo = costoUnitario * loteInicial;
             inversionTotal += costo;
             detalleInversion.push({
-                nombre: insumo.nombre,
-                cantidad: insumo.cantidad,
-                unidad: insumo.unidad,
-                costo_unitario: insumo.costo_unitario,
+                nombre: producto.nombre,
+                cantidad: loteInicial,
+                unidad: 'u',
+                costo_unitario: costoUnitario,
                 costo_total: costo
             });
         });
 
-        // Ordenar por costo total descendente
         detalleInversion.sort((a, b) => b.costo_total - a.costo_total);
 
         return {
@@ -167,7 +123,7 @@ export const generarRecomendacion = async (supabase) => {
                     ? `Tienes capital suficiente y dejarías $${respaldo.toFixed(0)} de respaldo`
                     : inversionTotal > capitalDisponible
                         ? `Te faltan $${(inversionTotal - capitalDisponible).toFixed(0)}`
-                        : 'Inversión calculada en $0 - verifica que los productos tengan recetas',
+                        : 'Inversión calculada en $0 - carga el costo de producción en los productos',
                 detalleInversion
             });
         }

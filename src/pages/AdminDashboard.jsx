@@ -4,8 +4,6 @@ import { supabase } from '../lib/supabase'
 import { Plus, Edit, Trash2, X, Upload, TrendingUp, Package, ShoppingBag, Menu } from 'lucide-react'
 import PricingCalculator from '../components/admin/PricingCalculator'
 import CategoryManager from '../components/admin/CategoryManager'
-import RecipeManager from '../components/admin/RecipeManager'
-import BaseRecipeManager from '../components/admin/BaseRecipeManager'
 import PurchaseManager from '../components/admin/PurchaseManager'
 import InventoryManager from '../components/admin/InventoryManager'
 import SalesManager from '../components/admin/SalesManager'
@@ -30,7 +28,6 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
     }, [initialView]);
     const [products, setProducts] = useState([])
     const [categories, setCategories] = useState([])
-    const [baseRecipes, setBaseRecipes] = useState([])
     const [orders, setOrders] = useState([])
     const [loading, setLoading] = useState(true)
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
@@ -42,9 +39,9 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
         nombre: '',
         descripcion: '',
         precio: '',
+        costo_produccion: '',
         categoria_id: '',
-        imagen_url: '',
-        receta_base_id: ''
+        imagen_url: ''
     })
     const toast = useToast()
 
@@ -79,13 +76,6 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
         }
         if (catData) setCategories(catData)
 
-        // Cargar recetas base
-        const { data: baseRecipesData } = await supabase
-            .from('recetas_base')
-            .select('*')
-            .order('nombre')
-        if (baseRecipesData) setBaseRecipes(baseRecipesData)
-
         setLoading(false)
     }
 
@@ -108,9 +98,9 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
             nombre: product.nombre,
             descripcion: product.descripcion || '',
             precio: product.precio,
+            costo_produccion: product.costo_produccion || '',
             categoria_id: product.categoria_id,
-            imagen_url: product.imagen_url || '',
-            receta_base_id: product.receta_base_id || ''
+            imagen_url: product.imagen_url || ''
         })
         setIsModalOpen(true)
     }
@@ -121,9 +111,9 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
             nombre: '',
             descripcion: '',
             precio: '',
+            costo_produccion: '',
             categoria_id: categories[0]?.id || '',
-            imagen_url: '',
-            receta_base_id: ''
+            imagen_url: ''
         })
         setIsModalOpen(true)
     }
@@ -133,7 +123,7 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
         const dataToSave = {
             ...formData,
             precio: parseFloat(formData.precio),
-            receta_base_id: formData.receta_base_id || null
+            costo_produccion: formData.costo_produccion ? parseFloat(formData.costo_produccion) : 0
         }
 
         if (editingProduct) {
@@ -172,10 +162,6 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
                 <button className="admin-grid-item" onClick={() => setActiveView('categories')}>
                     <Menu size={32} color="#764ba2" />
                     <span>Categorías</span>
-                </button>
-                <button className="admin-grid-item" onClick={() => setActiveView('recipes')}>
-                    <div className="icon-wrapper">🍝</div>
-                    <span>Recetas</span>
                 </button>
                 <button className="admin-grid-item" onClick={() => setActiveView('pricing')}>
                     <TrendingUp size={32} color="#007bff" />
@@ -402,7 +388,7 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
             </div>
             <div className="pricing-section">
                 <p className="section-description">
-                    Selecciona un producto para calcular su precio sugerido basado en los costos de insumos.
+                    Selecciona un producto para definir su costo de producción y calcular el precio sugerido con margen mínimo del 60%.
                 </p>
                 {products.length > 0 ? (
                     <div className="product-selector">
@@ -452,12 +438,6 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
         </div>
     )
 
-    const renderRecipes = () => (
-        <div className="fade-in">
-            <RecipeManager />
-        </div>
-    )
-
     const renderPurchases = () => (
         <div className="fade-in">
             <PurchaseManager />
@@ -473,12 +453,6 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
     const renderSales = () => (
         <div className="fade-in">
             <SalesManager />
-        </div>
-    )
-
-    const renderBaseRecipes = () => (
-        <div className="fade-in">
-            <BaseRecipeManager />
         </div>
     )
 
@@ -517,8 +491,6 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
                     {activeView === 'orders' && renderOrders()}
                     {/* Sales View removed as redundant */}
                     {activeView === 'products' && renderProducts()}
-                    {activeView === 'recipes' && renderRecipes()}
-                    {activeView === 'base_recipes' && renderBaseRecipes()}
                     {activeView === 'inventory' && renderInventory()}
                     {activeView === 'purchases' && renderPurchases()}
                     {activeView === 'pricing' && renderPricing()}
@@ -566,19 +538,15 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
                                 />
                             </div>
 
-                            {/* Selector de Receta Base */}
-                            <select
-                                value={formData.receta_base_id}
-                                onChange={e => setFormData({ ...formData, receta_base_id: e.target.value })}
+                            <input
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                placeholder="Costo de Producción estimado (opcional)"
+                                value={formData.costo_produccion}
+                                onChange={e => setFormData({ ...formData, costo_produccion: e.target.value })}
                                 style={{ marginBottom: '15px' }}
-                            >
-                                <option value="">🍕 Sin receta base (opcional)</option>
-                                {baseRecipes.map(recipe => (
-                                    <option key={recipe.id} value={recipe.id}>
-                                        {recipe.nombre} (Rinde: {recipe.rendimiento})
-                                    </option>
-                                ))}
-                            </select>
+                            />
 
                             <input
                                 placeholder="URL de Imagen (Ej: https://...)"

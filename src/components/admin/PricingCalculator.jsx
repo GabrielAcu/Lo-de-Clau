@@ -34,14 +34,15 @@ const PricingCalculator = ({ productId, onPriceUpdate }) => {
 
             setProduct(productData);
             setPrecioVenta(productData.precio || 0);
-            setMargen(productData.margen_ganancia || 60);
+            const margenInicial = productData.margen_ganancia || 60;
+            setMargen(margenInicial);
 
-            // Calcular costo de producción
-            const costo = await calcularCostoProduccion(productId);
+            // Usar costo de producción guardado en el producto
+            const costo = parseFloat(productData.costo_produccion) || 0;
             setCostoProd(costo);
 
             // Calcular precio sugerido
-            const sugerido = calcularPrecioSugerido(costo, productData.margen_ganancia || 60);
+            const sugerido = calcularPrecioSugerido(costo, margenInicial);
             setPrecioSugerido(sugerido);
 
         } catch (err) {
@@ -52,36 +53,8 @@ const PricingCalculator = ({ productId, onPriceUpdate }) => {
         }
     };
 
-    const calcularCostoProduccion = async (prodId) => {
-        try {
-            // Obtener receta del producto
-            const { data: receta, error } = await supabase
-                .from('recetas')
-                .select(`
-          cantidad,
-          insumos (
-            costo_unitario
-          )
-        `)
-                .eq('producto_id', prodId);
-
-            if (error) throw error;
-
-            // Sumar costos
-            const costoTotal = receta.reduce((sum, item) => {
-                const costoInsumo = item.insumos?.costo_unitario || 0;
-                return sum + (item.cantidad * costoInsumo);
-            }, 0);
-
-            return costoTotal;
-        } catch (err) {
-            console.error('Error calculando costo:', err);
-            return 0;
-        }
-    };
-
     const calcularPrecioSugerido = (costo, margenDeseado) => {
-        if (costo === 0) return 0;
+        if (costo <= 0) return 0;
 
         // Precio = Costo / (1 - Margen/100)
         const precio = costo / (1 - (margenDeseado / 100));
@@ -90,7 +63,12 @@ const PricingCalculator = ({ productId, onPriceUpdate }) => {
         return Math.ceil(precio / 50) * 50;
     };
 
-    // Calcular margen real cuando cambia el precio
+    // Recalcular precio sugerido cuando cambia el costo o el margen
+    useEffect(() => {
+        setPrecioSugerido(calcularPrecioSugerido(costoProd, margen));
+    }, [costoProd, margen]);
+
+    // Calcular margen real cuando cambia el precio o el costo
     useEffect(() => {
         if (precioVenta > 0 && costoProd > 0) {
             const margenCalculado = ((precioVenta - costoProd) / precioVenta) * 100;
@@ -99,6 +77,11 @@ const PricingCalculator = ({ productId, onPriceUpdate }) => {
             setMargenReal(0);
         }
     }, [precioVenta, costoProd]);
+
+    const handleCostoChange = (e) => {
+        const nuevoCosto = parseFloat(e.target.value) || 0;
+        setCostoProd(nuevoCosto);
+    };
 
     const handlePrecioChange = (e) => {
         const nuevoPrecio = parseFloat(e.target.value) || 0;
@@ -170,14 +153,24 @@ const PricingCalculator = ({ productId, onPriceUpdate }) => {
                 <h3>{product.nombre}</h3>
             </div>
 
+            <div className="pricing-input">
+                <label htmlFor="costo-produccion">💰 Costo de producción estimado:</label>
+                <div className="input-group">
+                    <span className="currency">$</span>
+                    <input
+                        id="costo-produccion"
+                        type="number"
+                        value={costoProd}
+                        onChange={handleCostoChange}
+                        min="0"
+                        step="50"
+                    />
+                </div>
+            </div>
+
             <div className="pricing-info">
                 <div className="info-row">
-                    <span className="label">💰 Costo de producción:</span>
-                    <span className="value">${costoProd.toFixed(2)}</span>
-                </div>
-
-                <div className="info-row">
-                    <span className="label">💡 Precio sugerido (60%):</span>
+                    <span className="label">💡 Precio sugerido ({margen}%):</span>
                     <span className="value suggested">${precioSugerido.toFixed(2)}</span>
                 </div>
             </div>
