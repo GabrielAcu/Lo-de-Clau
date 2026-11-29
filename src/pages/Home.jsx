@@ -29,7 +29,7 @@ const Home = () => {
 
                 {/* Main Content Grid for Desktop (Sidebar + Content) goes here in future phases */}
 
-                <div className="mt-8">
+                <div id="menu" className="mt-8">
                     <ProductGrid />
                 </div>
 

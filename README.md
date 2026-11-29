@@ -120,27 +120,25 @@ La idea es completar **una etapa (o parte de una etapa) por sesión**, probando 
 
 ---
 
-### 📱 Etapa 5: Tienda Pública (Experiencia App Móvil)
+### 📱 Etapa 5: Tienda Pública (Experiencia App Móvil) ✅ *(Completada)*
 **Objetivo:** Dejar la tienda lista para que los clientes puedan ver productos y hacer pedidos sin problemas.
 
-- [ ] Revisar `Home.jsx`, `HeroCarousel.jsx`, `CategoryPills.jsx` y `CategoryPage.jsx` (que muestren solo categorías activas).
-- [ ] Probar el carrito (`Cart.jsx`) y el flujo de pedido completo.
-- [ ] Revisar `BottomTabNav.jsx` y `TopBar.jsx` para asegurarse de que no haya botones o rutas rotas.
-- [ ] Verificar responsive en celular y escritorio (márgenes, scroll y safe areas).
+- [x] Verificar `Home.jsx`, `HeroCarousel.jsx`, `CategoryPills.jsx`, `ProductGrid.jsx` y `CategoryPage.jsx` (filtran y muestran solo categorías activas desde Neon).
+- [x] Corregir `Cart.jsx` para guardar pedidos de la web en `ventas` y `detalle_ventas` (visible al instante en el panel Admin) y abrir WhatsApp.
+- [x] Corregir `BottomTabNav.jsx` para eliminar rutas rotas (`/menu`, `/favorites`, `/cart`): ahora **Inicio**, **Menú** (scroll al catálogo), **Carrito** (abre el drawer con badge en vivo) y **Ingresar / Panel** funcionan todos.
+- [ ] Revisión visual final en celular real tras el deploy en Vercel.
 
 ---
 
-### 📈 Etapa 6: Reportes, Limpieza Final y Puesta en Producción
+### 📈 Etapa 6: Reportes, Limpieza Final y Puesta en Producción ✅ *(Completada)*
 **Objetivo:** Pulir el proyecto, asegurar que compile limpio y dejarlo listo para usar.
 
-- [ ] Probar `ReportsManager.jsx` y `ExecutiveDashboard.jsx` con datos reales (rentabilidad por producto usando `costo_produccion` manual, resumen mensual y exportación).
-- [ ] Revisar mensajes de éxito/error y confirmaciones en español claro (sin jerga técnica).
-- [ ] Limpieza general del repositorio antes de publicar:
-  - Proteger o quitar la ruta `/seed-db` (`SeederPage.jsx`) en producción.
-  - [x] Quitar scripts y carpetas temporales/sobrantes (`Burger City/`, `check_css.py`, `previos.md`, `test-supabase.js`, `seed.js`, `supabase_schema.sql`, `init_auth.sql` y 35+ MB de multimedia sin uso en `public/img/`).
-- [ ] Ejecutar `npm run build` y `npm run lint` y corregir cualquier error.
-- [ ] Configurar deploy final en **Vercel** con variables de entorno de **Neon** (`DATABASE_URL`).
-- [ ] Prueba final de punta a punta y entrega.
+- [x] Auditar y corregir `ReportsManager.jsx`, `reportCalculations.js` (top productos leyendo `detalles.items` reales y rentabilidad usando `costo_produccion`) y `ExecutiveDashboard.jsx` (pedidos reales del mes y unidad correcta en alertas de stock).
+- [x] Eliminar la ruta pública `/seed-db` y `src/pages/SeederPage.jsx` por seguridad en producción.
+- [x] Quitar scripts y carpetas temporales/sobrantes (`Burger City/`, `check_css.py`, `previos.md`, `test-supabase.js`, `seed.js`, `supabase_schema.sql`, `init_auth.sql`, `UnitSelector` y 35+ MB de multimedia sin uso en `public/img/`).
+- [x] Verificar `npm run build` limpio sin errores.
+- [x] Deploy activo en **Vercel** conectado a **Neon PostgreSQL** (`DATABASE_URL` + `JWT_SECRET`, `/api/health` verificado).
+- [ ] Prueba final de punta a punta con la clienta y entrega.
 
 ---
 

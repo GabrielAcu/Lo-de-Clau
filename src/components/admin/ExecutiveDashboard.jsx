@@ -53,18 +53,19 @@ const ExecutiveDashboard = ({ setActiveView }) => {
                 gananciaMes: reporte?.ganancia || 0,
                 margen: reporte?.rentabilidad || 0,
                 ventasHoy,
-                pedidosHoy
+                pedidosHoy,
+                pedidosMes: reporte?.cantidadVentas || 0
             });
 
             // 3. Alertas de Stock Bajo
             const { data: stockBajo } = await supabase
                 .from('insumos')
-                .select('nombre, stock_actual, stock_minimo');
+                .select('nombre, unidad, stock_actual, stock_minimo');
 
-            // Filtrar en JavaScript en lugar de usar supabase.raw
+            // Filtrar en JavaScript
             const lowStockAlerts = (stockBajo || [])
                 .filter(i => i.stock_actual < i.stock_minimo)
-                .map(i => ({ type: 'stock', message: `Stock bajo: ${i.nombre} (${i.stock_actual}kg)`, key: i.nombre }));
+                .map(i => ({ type: 'stock', message: `Stock bajo: ${i.nombre} (${i.stock_actual} ${i.unidad || ''})`, key: i.nombre }));
 
             setAlertas(lowStockAlerts);
 
@@ -137,8 +138,7 @@ const ExecutiveDashboard = ({ setActiveView }) => {
                             <div className="icon"><Package /></div>
                             <div className="content">
                                 <span className="label">Pedidos Mes</span>
-                                {/* Estimación simple basada en ventas hoy * 30 o dato real si lo tuviéramos */}
-                                <span className="value">{kpis.pedidosHoy * 30 /* Proyección simple */}</span>
+                                <span className="value">{kpis.pedidosMes || 0}</span>
                                 <span className="subtext">{kpis.pedidosHoy} pedidos hoy</span>
                             </div>
                         </div>

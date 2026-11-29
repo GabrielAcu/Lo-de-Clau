@@ -45,18 +45,22 @@ export const generarReporteMensual = async (supabase, mes, año) => {
         const ganancia = totalVentas - totalGastos;
         const rentabilidad = totalVentas > 0 ? (ganancia / totalVentas) * 100 : 0;
 
-        // Calcular top productos
+        // Calcular top productos (soporta detalles.items o array directo)
         const productosVendidos = {};
-        ventas.forEach(venta => {
-            if (venta.detalles && Array.isArray(venta.detalles)) {
-                venta.detalles.forEach(item => {
-                    if (!productosVendidos[item.nombre]) {
-                        productosVendidos[item.nombre] = { cantidad: 0, total: 0 };
-                    }
-                    productosVendidos[item.nombre].cantidad += item.cantidad || 0;
-                    productosVendidos[item.nombre].total += (item.precio || 0) * (item.cantidad || 0);
-                });
-            }
+        (ventas || []).forEach(venta => {
+            const items = Array.isArray(venta.detalles)
+                ? venta.detalles
+                : (venta.detalles?.items || []);
+            items.forEach(item => {
+                if (!item?.nombre) return;
+                const qty = Number(item.cantidad ?? item.quantity ?? 0);
+                const price = Number(item.precio ?? item.precio_unitario ?? 0);
+                if (!productosVendidos[item.nombre]) {
+                    productosVendidos[item.nombre] = { cantidad: 0, total: 0 };
+                }
+                productosVendidos[item.nombre].cantidad += qty;
+                productosVendidos[item.nombre].total += price * qty;
+            });
         });
 
         const topProductos = Object.entries(productosVendidos)
@@ -66,12 +70,13 @@ export const generarReporteMensual = async (supabase, mes, año) => {
 
         return {
             periodo: `${mes}/${año}`,
+            cantidadVentas: (ventas || []).length,
             totalVentas,
             totalGastos,
             ganancia,
             rentabilidad,
             topProductos,
-            distribucionGastos: calcularDistribucionGastos(gastos)
+            distribucionGastos: calcularDistribucionGastos(gastos || [])
         };
     } catch (error) {
         console.error("Error generando reporte mensual:", error);
