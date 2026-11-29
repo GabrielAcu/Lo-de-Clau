@@ -1,16 +1,20 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Plus } from 'lucide-react';
+import { getFallbackProductImage } from '../../utils/categoryIcons';
 
 const ActionableProductCard = ({ product, onAdd }) => {
+    const imgSrc = getFallbackProductImage(product);
+
     return (
         <div className="group relative bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl overflow-hidden hover:bg-white/10 transition-all duration-300 flex flex-row md:flex-col h-28 md:h-auto">
 
             {/* Image Section */}
             <div className="w-28 md:w-full h-full md:h-48 relative flex-shrink-0">
                 <img
-                    src={product.image || '/img/placeholder.png'}
+                    src={imgSrc}
                     alt={product.nombre}
+                    loading="lazy"
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 {/* Desktop Overlay Action (Quick Add) */}

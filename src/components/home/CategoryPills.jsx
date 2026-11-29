@@ -1,21 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { Loader2 } from 'lucide-react';
-
-const FALLBACK_ICONS = {
-    pizzas: '/2018/08/icono-pizza.svg',
-    empanadas: '/2018/08/icono-empanada.svg',
-    guarniciones: '/2018/08/icono-guarniciones.svg',
-    'platos caseros': '/2018/08/icono-platos.svg',
-    postres: '/2018/08/icono-postres.svg'
-};
-
-const getCategoryIconSrc = (cat) => {
-    if (cat.icono) return cat.icono;
-    return FALLBACK_ICONS[cat.nombre?.toLowerCase()] || null;
-};
+import { getCategoryIconComponent } from '../../utils/categoryIcons';
 
 const CategoryPills = () => {
     const [categories, setCategories] = useState([]);
@@ -42,53 +29,52 @@ const CategoryPills = () => {
         fetchCategories();
     }, []);
 
-    if (loading) return <div className="flex justify-center py-4"><Loader2 className="animate-spin text-white" size={20} /></div>;
+    if (loading) {
+        return (
+            <div className="flex justify-center py-4">
+                <Loader2 className="animate-spin text-white" size={20} />
+            </div>
+        );
+    }
 
     return (
         <div className="w-full">
             {/* Mobile View: Flexible Grid/Wrap Pills */}
             <div className="md:hidden flex flex-wrap gap-3 pb-4 pt-2">
-                {categories.map((cat) => (
-                    <Link
-                        key={cat.id}
-                        to={`/category/${cat.id}`}
-                        className="flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/10 px-4 py-2 rounded-full whitespace-nowrap text-white hover:bg-white/20 transition-colors flex-grow justify-center"
-                    >
-                        <span className="text-lg">
-                            {getCategoryIconSrc(cat) ? (
-                                <img src={getCategoryIconSrc(cat)} className="w-5 h-5 invert" alt="" />
-                            ) : (
-                                '🥪'
-                            )}
-                        </span>
-                        <span className="font-medium text-sm">{cat.nombre}</span>
-                    </Link>
-                ))}
+                {categories.map((cat) => {
+                    const Icon = getCategoryIconComponent(cat.nombre);
+                    return (
+                        <Link
+                            key={cat.id}
+                            to={`/category/${cat.id}`}
+                            className="flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 px-4 py-2.5 rounded-full whitespace-nowrap text-white hover:bg-[#e44d26]/20 hover:border-[#e44d26]/50 transition-all flex-grow justify-center"
+                        >
+                            <Icon size={18} className="text-[#f5a623] flex-shrink-0" />
+                            <span className="font-semibold text-sm">{cat.nombre}</span>
+                        </Link>
+                    );
+                })}
             </div>
 
-            {/* Desktop View: Grid of Cards (Visual Category Menu) - Hidden here as Home might separate it, 
-                but keeping it consistent with previous code if it was used. 
-                However, implementation plan says Desktop uses Sidebar/Grid. 
-                The previous CategoryPills had a hidden desktop grid. 
-                Let's keep it but ensure it links too. 
-            */}
-            <div className="hidden md:grid grid-cols-6 gap-4 mb-8">
-                {categories.map((cat) => (
-                    <Link
-                        key={cat.id}
-                        to={`/category/${cat.id}`}
-                        className="flex flex-col items-center justify-center bg-card-dark/50 hover:bg-card-dark p-4 rounded-xl border border-white/5 transition-all group"
-                    >
-                        <span className="text-3xl mb-2 group-hover:scale-110 transition-transform">
-                            {getCategoryIconSrc(cat) ? (
-                                <img src={getCategoryIconSrc(cat)} className="w-8 h-8 invert" alt="" />
-                            ) : (
-                                '🥪'
-                            )}
-                        </span>
-                        <span className="font-medium text-gray-200">{cat.nombre}</span>
-                    </Link>
-                ))}
+            {/* Desktop View: Uniform Visual Category Pills */}
+            <div className="hidden md:grid md:grid-cols-4 lg:grid-cols-8 gap-3 mb-8">
+                {categories.map((cat) => {
+                    const Icon = getCategoryIconComponent(cat.nombre);
+                    return (
+                        <Link
+                            key={cat.id}
+                            to={`/category/${cat.id}`}
+                            className="flex flex-col items-center justify-center bg-white/[0.04] hover:bg-white/[0.09] p-5 rounded-2xl border border-white/10 hover:border-[#e44d26]/50 transition-all duration-300 group"
+                        >
+                            <span className="w-12 h-12 rounded-full bg-[#e44d26]/15 border border-[#e44d26]/35 flex items-center justify-center mb-3 text-[#f5a623] group-hover:bg-[#e44d26] group-hover:text-white group-hover:scale-110 transition-all duration-300">
+                                <Icon size={24} strokeWidth={1.9} />
+                            </span>
+                            <span className="font-semibold text-sm text-gray-100 group-hover:text-white transition-colors">
+                                {cat.nombre}
+                            </span>
+                        </Link>
+                    );
+                })}
             </div>
         </div>
     );

@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { getFallbackProductImage } from '../utils/categoryIcons';
 
 const Cart = () => {
     const { cart, isCartOpen, setIsCartOpen, removeFromCart, updateQuantity, total, clearCart } = useCart();
@@ -221,11 +222,7 @@ const CartContent = ({ cart, total, updateQuantity, removeFromCart, handleChecko
                     >
                         {/* Image Thumb */}
                         <div className="w-16 h-16 bg-white/10 rounded-lg overflow-hidden flex-shrink-0">
-                            {item.imagen_url ? (
-                                <img src={item.imagen_url} alt="" className="w-full h-full object-cover" />
-                            ) : (
-                                <div className="w-full h-full flex items-center justify-center text-gray-500 text-xs">IMG</div>
-                            )}
+                            <img src={getFallbackProductImage(item)} alt={item.nombre} className="w-full h-full object-cover" />
                         </div>
 
                         {/* Info */}
