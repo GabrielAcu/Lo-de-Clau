@@ -101,9 +101,9 @@ const CategoryManager = () => {
             loadCategories();
 
             if (currentState) {
-                toast.warning('⏸️ Categoría desactivada');
+                toast.warning('🔴 Categoría marcada como ¡MUY PRONTO! (sello rojo en todo lo que contiene)');
             } else {
-                toast.success('✅ Categoría activada');
+                toast.success('✅ Categoría activada y disponible para pedidos');
             }
         } catch (err) {
             console.error('Error toggling category:', err);
@@ -159,7 +159,7 @@ const CategoryManager = () => {
                                 <div className="stat">
                                     <span className="stat-label">Estado:</span>
                                     <span className={`stat-value ${category.activa ? 'active' : 'paused'}`}>
-                                        {category.activa ? '✅ ACTIVA' : '⏸️ PAUSADA'}
+                                        {category.activa ? '✅ DISPONIBLE' : '🔴 ¡MUY PRONTO!'}
                                     </span>
                                 </div>
 

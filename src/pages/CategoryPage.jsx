@@ -109,7 +109,9 @@ const CategoryPage = () => {
                     </motion.h1>
                     {/* Optional: Description or count */}
                     <p className="text-gray-300 text-sm md:text-base mt-2">
-                        {products.length} productos disponibles
+                        {category.activa === false
+                            ? '🔴 ¡Muy pronto disponible! Podés ir mirando lo que se viene.'
+                            : `${products.length} productos disponibles`}
                     </p>
                 </div>
             </div>
@@ -123,6 +125,7 @@ const CategoryPage = () => {
                                 key={product.id}
                                 product={product}
                                 onAdd={addToCart}
+                                forceComingSoon={category.activa === false}
                             />
                         ))}
                     </div>

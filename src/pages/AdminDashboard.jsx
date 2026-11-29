@@ -42,7 +42,8 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
         precio: '',
         costo_produccion: '',
         categoria_id: '',
-        imagen_url: ''
+        imagen_url: '',
+        disponible: true
     })
     const toast = useToast()
 
@@ -93,6 +94,21 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
         }
     }
 
+    const handleToggleProductDisponible = async (product) => {
+        const nextVal = product.disponible === false ? true : false
+        const { error } = await supabase
+            .from('productos')
+            .update({ disponible: nextVal })
+            .eq('id', product.id)
+
+        if (!error) {
+            setProducts(prev => prev.map(p => p.id === product.id ? { ...p, disponible: nextVal } : p))
+            toast.success(nextVal ? `✅ ${product.nombre} ahora está DISPONIBLE` : `🔴 ${product.nombre} marcado como ¡MUY PRONTO!`)
+        } else {
+            toast.error('Error al cambiar disponibilidad')
+        }
+    }
+
     const handleEdit = (product) => {
         setEditingProduct(product)
         setFormData({
@@ -101,7 +117,8 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
             precio: product.precio,
             costo_produccion: product.costo_produccion || '',
             categoria_id: product.categoria_id,
-            imagen_url: product.imagen_url || ''
+            imagen_url: product.imagen_url || '',
+            disponible: product.disponible !== false
         })
         setIsModalOpen(true)
     }
@@ -114,17 +131,22 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
             precio: '',
             costo_produccion: '',
             categoria_id: categories[0]?.id || '',
-            imagen_url: ''
+            imagen_url: '',
+            disponible: true
         })
         setIsModalOpen(true)
     }
 
     const handleSubmit = async (e) => {
         e.preventDefault()
+        const costoNum = formData.costo_produccion ? parseFloat(formData.costo_produccion) : 0
+        const precioSugerido = costoNum > 0 ? Math.ceil((costoNum / 0.4) / 50) * 50 : 0
         const dataToSave = {
             ...formData,
             precio: parseFloat(formData.precio),
-            costo_produccion: formData.costo_produccion ? parseFloat(formData.costo_produccion) : 0
+            costo_produccion: costoNum,
+            precio_sugerido: precioSugerido,
+            disponible: formData.disponible !== false
         }
 
         if (editingProduct) {
@@ -311,12 +333,15 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
                         <tr>
                             <th>Producto</th>
                             <th>Categoría</th>
+                            <th>Estado</th>
                             <th>Precio</th>
                             <th className="text-right">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {products.map(product => (
+                        {products.map(product => {
+                            const isDisp = product.disponible !== false
+                            return (
                             <tr key={product.id}>
                                 <td>
                                     <div className="product-cell">
@@ -331,13 +356,33 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
                                     </div>
                                 </td>
                                 <td><span className="badge">{product.categorias?.nombre}</span></td>
+                                <td>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleToggleProductDisponible(product)}
+                                        style={{
+                                            padding: '5px 10px',
+                                            borderRadius: '999px',
+                                            border: isDisp ? '1px solid rgba(74, 222, 128, 0.4)' : '1px solid rgba(239, 68, 68, 0.5)',
+                                            background: isDisp ? 'rgba(74, 222, 128, 0.15)' : 'rgba(239, 68, 68, 0.18)',
+                                            color: isDisp ? '#4ade80' : '#f87171',
+                                            fontWeight: 700,
+                                            fontSize: '0.76rem',
+                                            cursor: 'pointer'
+                                        }}
+                                        title="Tocá para cambiar entre Disponible y ¡Muy Pronto!"
+                                    >
+                                        {isDisp ? '✅ Disponible' : '🔴 ¡Muy Pronto!'}
+                                    </button>
+                                </td>
                                 <td className="font-bold">${product.precio}</td>
                                 <td className="text-right">
                                     <button onClick={() => handleEdit(product)} className="action-btn edit" title="Editar"><Edit size={18} /></button>
                                     <button onClick={() => handleDelete(product.id)} className="action-btn delete" title="Eliminar"><Trash2 size={18} /></button>
                                 </td>
                             </tr>
-                        ))}
+                            )
+                        })}
                     </tbody>
                 </table>
             </div>
@@ -362,7 +407,25 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
                             </div>
                             <div className="product-card-body">
                                 <p className="product-desc-small">{product.descripcion || 'Sin descripción'}</p>
-                                <div className="product-price-small">${product.precio}</div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
+                                    <div className="product-price-small">${product.precio}</div>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleToggleProductDisponible(product)}
+                                        style={{
+                                            padding: '5px 10px',
+                                            borderRadius: '999px',
+                                            border: product.disponible !== false ? '1px solid rgba(74, 222, 128, 0.4)' : '1px solid rgba(239, 68, 68, 0.5)',
+                                            background: product.disponible !== false ? 'rgba(74, 222, 128, 0.15)' : 'rgba(239, 68, 68, 0.18)',
+                                            color: product.disponible !== false ? '#4ade80' : '#f87171',
+                                            fontWeight: 700,
+                                            fontSize: '0.75rem',
+                                            cursor: 'pointer'
+                                        }}
+                                    >
+                                        {product.disponible !== false ? '✅ Disponible' : '🔴 ¡Muy Pronto!'}
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     ))
@@ -541,13 +604,74 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
 
                             <input
                                 type="number"
-                                step="0.01"
+                                step="50"
                                 min="0"
-                                placeholder="Costo de Producción estimado (opcional)"
+                                placeholder="Costo estimado por unidad (ej: 3000) — te calculamos el 60%"
                                 value={formData.costo_produccion}
                                 onChange={e => setFormData({ ...formData, costo_produccion: e.target.value })}
-                                style={{ marginBottom: '15px' }}
+                                style={{ marginBottom: '10px' }}
                             />
+
+                            {/* Semáforo de margen 60% en vivo */}
+                            {(() => {
+                                const costo = parseFloat(formData.costo_produccion) || 0
+                                const precio = parseFloat(formData.precio) || 0
+                                if (costo <= 0) return null
+                                const sugerido60 = Math.ceil((costo / 0.4) / 50) * 50
+                                const margen = precio > 0 ? ((precio - costo) / precio) * 100 : 0
+                                const ganancia = precio - costo
+                                const color = margen >= 60 ? '#4ade80' : margen >= 50 ? '#fbbf24' : '#f87171'
+                                return (
+                                    <div style={{
+                                        padding: '10px 12px',
+                                        borderRadius: '10px',
+                                        background: 'rgba(255,255,255,0.05)',
+                                        border: `1px solid ${color}`,
+                                        marginBottom: '12px',
+                                        fontSize: '0.82rem',
+                                        color: '#e5e7eb'
+                                    }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                            <span>💡 Precio sugerido (60%): <strong style={{ color: '#f5a623' }}>${sugerido60.toLocaleString('es-AR')}</strong></span>
+                                            <button
+                                                type="button"
+                                                onClick={() => setFormData({ ...formData, precio: String(sugerido60) })}
+                                                style={{
+                                                    padding: '4px 10px',
+                                                    borderRadius: '8px',
+                                                    border: 'none',
+                                                    background: '#e44d26',
+                                                    color: '#fff',
+                                                    fontWeight: 700,
+                                                    fontSize: '0.76rem',
+                                                    cursor: 'pointer'
+                                                }}
+                                            >
+                                                Usar ${sugerido60.toLocaleString('es-AR')}
+                                            </button>
+                                        </div>
+                                        {precio > 0 && (
+                                            <div style={{ marginTop: '6px', color, fontWeight: 700 }}>
+                                                {margen >= 60
+                                                    ? `✅ Excelente margen: ${margen.toFixed(1)}% (ganás $${ganancia.toLocaleString('es-AR')} c/u)`
+                                                    : margen >= 50
+                                                        ? `⚠️ Margen justo: ${margen.toFixed(1)}% (debajo del 60% — ganás $${ganancia.toLocaleString('es-AR')} c/u)`
+                                                        : `❌ Margen bajo: ${margen.toFixed(1)}% — subí el precio al menos a $${sugerido60.toLocaleString('es-AR')}`}
+                                            </div>
+                                        )}
+                                    </div>
+                                )
+                            })()}
+
+                            <label style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', fontSize: '0.88rem', color: '#e5e7eb', cursor: 'pointer' }}>
+                                <input
+                                    type="checkbox"
+                                    checked={formData.disponible === false}
+                                    onChange={e => setFormData({ ...formData, disponible: !e.target.checked })}
+                                    style={{ width: '18px', height: '18px' }}
+                                />
+                                <span>🔴 Mostrar con sello <strong>"¡MUY PRONTO!"</strong> (no se puede pedir todavía)</span>
+                            </label>
 
                             <input
                                 placeholder="URL de Imagen (Ej: https://...)"
