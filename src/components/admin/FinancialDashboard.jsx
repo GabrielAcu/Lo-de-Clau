@@ -79,9 +79,9 @@ const FinancialDashboard = () => {
                     <StatCard
                         icon="💰"
                         title="DINERO DISPONIBLE PARA GASTAR"
-                        value={`$${stats.disponible.toLocaleString()}`}
-                        subtitle="(Ventas del mes - Gastos del mes)"
-                        color="green"
+                        value={`$${stats.disponible.toLocaleString('es-AR')}`}
+                        subtitle={stats.disponible < 0 ? 'Inversión inicial pendiente de recuperar' : '(Ventas del mes - Gastos del mes)'}
+                        color={stats.disponible >= 0 ? 'green' : 'red'}
                         size="large"
                     />
                 </div>
