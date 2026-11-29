@@ -14,6 +14,8 @@ const Cart = () => {
 
     const [step, setStep] = useState('cart'); // 'cart' | 'checkout'
     const [submitting, setSubmitting] = useState(false);
+    const [savedAddress, setSavedAddress] = useState('');
+    const [addressMode, setAddressMode] = useState('saved'); // 'saved' | 'other'
     const [form, setForm] = useState({
         nombre: '',
         telefono: '',
@@ -24,14 +26,27 @@ const Cart = () => {
     });
 
     useEffect(() => {
+        let localAddr = '';
+        try {
+            localAddr = localStorage.getItem('lodeclau_saved_address') || '';
+        } catch {
+            // ignore
+        }
+        const registeredAddr = profile?.direccion || user?.direccion || localAddr || '';
+        setSavedAddress(registeredAddr);
+        setAddressMode(registeredAddr ? 'saved' : 'other');
+
         if (profile || user) {
             setForm((prev) => ({
                 ...prev,
                 nombre: prev.nombre || profile?.nombre || user?.nombre || '',
-                telefono: prev.telefono || profile?.telefono || user?.telefono || ''
+                telefono: prev.telefono || profile?.telefono || user?.telefono || '',
+                direccion: prev.direccion || registeredAddr
             }));
+        } else if (registeredAddr) {
+            setForm((prev) => ({ ...prev, direccion: prev.direccion || registeredAddr }));
         }
-    }, [profile, user]);
+    }, [profile, user, isCartOpen]);
 
     useEffect(() => {
         if (!isCartOpen) {
@@ -47,7 +62,11 @@ const Cart = () => {
             alert('Por favor ingresá tu nombre');
             return;
         }
-        if (form.tipo_entrega === 'delivery' && !form.direccion.trim()) {
+        const selectedDeliveryAddress = addressMode === 'saved' && savedAddress
+            ? savedAddress
+            : form.direccion.trim();
+
+        if (form.tipo_entrega === 'delivery' && !selectedDeliveryAddress) {
             alert('Por favor ingresá tu dirección para el envío');
             return;
         }
@@ -55,8 +74,16 @@ const Cart = () => {
         setSubmitting(true);
         try {
             const direccionFinal = form.tipo_entrega === 'delivery'
-                ? form.direccion.trim()
+                ? selectedDeliveryAddress
                 : 'Retiro en el local';
+
+            if (form.tipo_entrega === 'delivery' && selectedDeliveryAddress && !savedAddress) {
+                try {
+                    localStorage.setItem('lodeclau_saved_address', selectedDeliveryAddress);
+                } catch {
+                    // ignore
+                }
+            }
 
             const ventaData = {
                 total: Number(total),
@@ -124,6 +151,9 @@ const Cart = () => {
         setStep,
         form,
         setForm,
+        savedAddress,
+        addressMode,
+        setAddressMode,
         submitting,
         updateQuantity,
         removeFromCart,
@@ -178,6 +208,9 @@ const CartContent = ({
     setStep,
     form,
     setForm,
+    savedAddress,
+    addressMode,
+    setAddressMode,
     submitting,
     updateQuantity,
     removeFromCart,
@@ -352,16 +385,53 @@ const CartContent = ({
                     </div>
 
                     {form.tipo_entrega === 'delivery' && (
-                        <div>
-                            <label className="block text-xs font-semibold text-gray-300 mb-1.5">Dirección de envío *</label>
-                            <input
-                                type="text"
-                                required
-                                placeholder="Calle, altura, piso/depto..."
-                                value={form.direccion}
-                                onChange={(e) => setForm({ ...form, direccion: e.target.value })}
-                                className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white text-sm"
-                            />
+                        <div className="space-y-2.5">
+                            <label className="block text-xs font-semibold text-gray-300">Dirección de envío *</label>
+
+                            {savedAddress && (
+                                <div className="space-y-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setAddressMode('saved')}
+                                        className={`w-full text-left px-3.5 py-2.5 rounded-xl border text-sm transition-all cursor-pointer ${
+                                            addressMode === 'saved'
+                                                ? 'bg-[#e44d26]/15 border-[#e44d26] text-white'
+                                                : 'bg-white/5 border-white/10 text-gray-300'
+                                        }`}
+                                    >
+                                        <div className="font-bold text-xs text-[#f5a623]">📍 Usar mi domicilio registrado</div>
+                                        <div className="mt-0.5 truncate">{savedAddress}</div>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setAddressMode('other');
+                                            if (form.direccion === savedAddress) {
+                                                setForm({ ...form, direccion: '' });
+                                            }
+                                        }}
+                                        className={`w-full text-left px-3.5 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                                            addressMode === 'other'
+                                                ? 'bg-[#e44d26]/15 border-[#e44d26] text-white'
+                                                : 'bg-white/5 border-white/10 text-gray-300'
+                                        }`}
+                                    >
+                                        ✏️ Enviar a otra dirección (ej: casa de un amigo)
+                                    </button>
+                                </div>
+                            )}
+
+                            {(!savedAddress || addressMode === 'other') && (
+                                <input
+                                    type="text"
+                                    required
+                                    placeholder="Calle, altura, piso/depto..."
+                                    value={form.direccion}
+                                    onChange={(e) => setForm({ ...form, direccion: e.target.value })}
+                                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white text-sm"
+                                />
+                            )}
                         </div>
                     )}
 

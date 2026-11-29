@@ -1,7 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useToast } from '../../context/ToastContext';
-import { printComanda, playNewOrderSound, getOrderItemsList } from '../../utils/printComanda';
+import {
+    printComanda,
+    playNewOrderSound,
+    getOrderItemsList,
+    ADMIN_SOUND_OPTIONS,
+    getSavedAdminSound,
+    setSavedAdminSound
+} from '../../utils/printComanda';
 import {
     RefreshCw, Clock, Flame, Truck, CheckCircle2, XCircle, RotateCcw,
     Phone, MapPin, Printer, MessageSquare, Volume2, VolumeX, Send
@@ -69,6 +76,7 @@ const OrdersManager = () => {
     const [filter, setFilter] = useState('activos');
     const [updatingId, setUpdatingId] = useState(null);
     const [soundEnabled, setSoundEnabled] = useState(true);
+    const [selectedSound, setSelectedSound] = useState(getSavedAdminSound());
     const [openMessageId, setOpenMessageId] = useState(null);
     const [messageText, setMessageText] = useState('');
     const knownIdsRef = useRef(new Set());
@@ -227,13 +235,37 @@ const OrdersManager = () => {
                         Actualización automática cada 5s • Aceptá e imprimí o avisale al cliente en 1 toque.
                     </p>
                 </div>
-                <div style={{ display: 'flex', gap: '8px' }}>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <select
+                        value={selectedSound}
+                        onChange={(e) => {
+                            const val = e.target.value;
+                            setSelectedSound(val);
+                            setSavedAdminSound(val);
+                            playNewOrderSound(val);
+                        }}
+                        title="Elegir sonido de alerta para pedidos nuevos"
+                        style={{
+                            padding: '8px 10px',
+                            borderRadius: '10px',
+                            background: '#1e1e22',
+                            border: '1px solid rgba(255,255,255,0.16)',
+                            color: '#fff',
+                            fontSize: '0.8rem',
+                            fontWeight: 600,
+                            cursor: 'pointer'
+                        }}
+                    >
+                        {ADMIN_SOUND_OPTIONS.map((opt) => (
+                            <option key={opt.id} value={opt.id}>{opt.label}</option>
+                        ))}
+                    </select>
                     <button
                         type="button"
                         onClick={() => {
                             const next = !soundEnabled;
                             setSoundEnabled(next);
-                            if (next) playNewOrderSound();
+                            if (next) playNewOrderSound(selectedSound);
                         }}
                         style={{
                             display: 'inline-flex',

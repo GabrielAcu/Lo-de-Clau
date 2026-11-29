@@ -25,7 +25,8 @@ function base64url(input) {
         .replace(/\//g, '_');
 }
 
-export function signToken(payload, expiresInSeconds = 60 * 60 * 24 * 7) {
+// Sesión persistente por 30 días por defecto
+export function signToken(payload, expiresInSeconds = 60 * 60 * 24 * 30) {
     const header = base64url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
     const exp = Math.floor(Date.now() / 1000) + expiresInSeconds;
     const body = base64url(JSON.stringify({ ...payload, exp }));

@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Clock, Flame, Truck, CheckCircle2, XCircle, Send, ArrowLeft, RefreshCw, MessageSquare } from 'lucide-react';
+import { Clock, Flame, Truck, CheckCircle2, XCircle, Send, ArrowLeft, RefreshCw, MessageSquare, Bell } from 'lucide-react';
+import { playCustomerNotificationSound } from '../utils/printComanda';
 
 const STEPS = [
     { key: 'pendiente', label: 'Recibido', desc: 'Esperando confirmación del local...', icon: Clock },
@@ -16,6 +17,8 @@ const OrderTrackingPage = () => {
     const [error, setError] = useState(null);
     const [replyText, setReplyText] = useState('');
     const [sendingReply, setSendingReply] = useState(false);
+    const [liveAlert, setLiveAlert] = useState(null);
+    const prevStateRef = useRef({ initialized: false, estado: null, localMsgCount: 0 });
 
     const fetchOrder = async (silent = false) => {
         if (!silent) setLoading(true);
@@ -23,7 +26,34 @@ const OrderTrackingPage = () => {
             const res = await fetch(`/api/order?id=${encodeURIComponent(id)}`);
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Pedido no encontrado');
-            setOrder(data.order);
+            const fetched = data.order;
+            const localMsgs = (Array.isArray(fetched?.detalles?.mensajes) ? fetched.detalles.mensajes : [])
+                .filter((m) => m.de === 'local').length;
+
+            if (prevStateRef.current.initialized) {
+                if (localMsgs > prevStateRef.current.localMsgCount) {
+                    playCustomerNotificationSound();
+                    setLiveAlert('💬 ¡Lo de Clau te envió un mensaje sobre tu pedido!');
+                } else if (fetched.estado !== prevStateRef.current.estado) {
+                    playCustomerNotificationSound();
+                    const statusLabels = {
+                        en_preparacion: '🔥 ¡Pedido aceptado! Ya estamos preparando tu comida.',
+                        en_camino: '🛵 ¡Tu pedido está en camino o listo para retirar!',
+                        entregado: '✅ ¡Pedido entregado! Que lo disfrutes.',
+                        cancelado: '❌ Tu pedido fue cancelado.',
+                        no_entregado: '↩️ No se pudo entregar tu pedido.'
+                    };
+                    setLiveAlert(statusLabels[fetched.estado] || '🔔 El estado de tu pedido se actualizó.');
+                }
+            }
+
+            prevStateRef.current = {
+                initialized: true,
+                estado: fetched.estado,
+                localMsgCount: localMsgs
+            };
+
+            setOrder(fetched);
             setError(null);
         } catch (err) {
             setError(err.message);
@@ -103,6 +133,23 @@ const OrderTrackingPage = () => {
                     <RefreshCw size={13} /> En vivo
                 </button>
             </div>
+
+            {/* Banner de notificación en vivo cuando el local responde o cambia estado */}
+            {liveAlert && (
+                <div className="mb-5 p-4 rounded-2xl bg-[#e44d26] text-white font-bold text-sm flex items-center justify-between gap-3 shadow-xl">
+                    <div className="flex items-center gap-2">
+                        <Bell size={18} className="flex-shrink-0" />
+                        <span>{liveAlert}</span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setLiveAlert(null)}
+                        className="text-white/80 hover:text-white text-xs font-bold bg-black/20 px-2.5 py-1 rounded-full border-0 cursor-pointer"
+                    >
+                        OK
+                    </button>
+                </div>
+            )}
 
             {/* Tarjeta de Estado Principal */}
             <div className="bg-[#19191b] border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl mb-6">

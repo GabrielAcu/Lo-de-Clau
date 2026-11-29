@@ -9,6 +9,9 @@ export default async function handler(req, res) {
     try {
         const sql = getSql();
 
+        // Asegurar columna direccion sin requerir migración manual
+        await sql`ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS direccion TEXT`;
+
         // GET /api/auth -> devuelve usuario autenticado actual
         if (req.method === 'GET') {
             const decoded = getAuthUser(req);
@@ -16,7 +19,7 @@ export default async function handler(req, res) {
                 return res.status(200).json({ user: null });
             }
             const rows = await sql`
-                SELECT id, email, nombre, telefono, rol, created_at
+                SELECT id, email, nombre, telefono, direccion, rol, created_at
                 FROM usuarios
                 WHERE id = ${decoded.id}
                 LIMIT 1
@@ -25,7 +28,7 @@ export default async function handler(req, res) {
             return res.status(200).json({ user });
         }
 
-        const { action, email, password, nombre, telefono } = req.body || {};
+        const { action, email, password, nombre, telefono, direccion } = req.body || {};
 
         if (action === 'register') {
             if (!email || !password) {
@@ -46,9 +49,9 @@ export default async function handler(req, res) {
 
             const passwordHash = hashPassword(password);
             const inserted = await sql`
-                INSERT INTO usuarios (email, password_hash, nombre, telefono, rol)
-                VALUES (${normalizedEmail}, ${passwordHash}, ${nombre || normalizedEmail.split('@')[0]}, ${telefono || null}, ${rol})
-                RETURNING id, email, nombre, telefono, rol, created_at
+                INSERT INTO usuarios (email, password_hash, nombre, telefono, direccion, rol)
+                VALUES (${normalizedEmail}, ${passwordHash}, ${nombre || normalizedEmail.split('@')[0]}, ${telefono || null}, ${direccion || null}, ${rol})
+                RETURNING id, email, nombre, telefono, direccion, rol, created_at
             `;
             const user = inserted[0];
             const token = signToken({ id: user.id, email: user.email, rol: user.rol });
@@ -63,7 +66,7 @@ export default async function handler(req, res) {
 
             const normalizedEmail = String(email).trim().toLowerCase();
             const rows = await sql`
-                SELECT id, email, password_hash, nombre, telefono, rol, created_at
+                SELECT id, email, password_hash, nombre, telefono, direccion, rol, created_at
                 FROM usuarios
                 WHERE email = ${normalizedEmail}
                 LIMIT 1
@@ -78,6 +81,7 @@ export default async function handler(req, res) {
                 email: found.email,
                 nombre: found.nombre,
                 telefono: found.telefono,
+                direccion: found.direccion || null,
                 rol: found.rol,
                 created_at: found.created_at
             };
