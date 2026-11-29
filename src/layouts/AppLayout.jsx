@@ -19,7 +19,10 @@ const AppLayout = () => {
         !location.pathname.startsWith('/register');
 
     return (
-        <div className="min-h-screen w-full flex justify-center bg-[#121212] font-sans text-gray-800">
+        <div
+            className="min-h-screen w-full flex justify-center bg-[#121212] text-gray-100"
+            style={{ fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" }}
+        >
             {/* Background Video - Global */}
             <div className="fixed inset-0 z-0 opacity-20 pointer-events-none">
                 <BackgroundVideo />
@@ -43,7 +46,7 @@ const AppLayout = () => {
 
                 {/* Main Content Area */}
                 {/* Mobile: pt-16 pb-20 (space for bars). Desktop: pt-24 (space for Navbar) */}
-                <main className={`flex-1 overflow-y-auto md:overflow-visible scrollbar-hide ${isPublicRoute ? 'pt-16 pb-20 md:pt-24 md:pb-0' : ''} relative z-10`}>
+                <main className={`flex-1 overflow-y-auto md:overflow-visible scrollbar-hide ${isPublicRoute ? 'pt-16 pb-20 md:pt-28 md:pb-0' : ''} relative z-10`}>
                     <Outlet />
                 </main>
 

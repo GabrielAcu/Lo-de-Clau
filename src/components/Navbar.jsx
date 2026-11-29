@@ -30,7 +30,12 @@ const Navbar = () => {
     };
 
     return (
-        <header className="hidden md:block w-full bg-[#121212]/80 backdrop-blur-xl border-b border-white/10 shadow-lg">
+        <header className="hidden md:block w-full bg-[#121212]/85 backdrop-blur-xl border-b border-white/10 shadow-lg">
+            {/* Top Announcement Bar (inspirado en diseño1) */}
+            <div className="w-full bg-gradient-to-r from-[#b83b1b] via-[#e44d26] to-[#b83b1b] text-white text-xs font-semibold tracking-wider text-center py-2 px-4 uppercase">
+                ✨ Pedí directo por WhatsApp • Pizzas artesanales y comidas caseras hechas en el momento ✨
+            </div>
+
             <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
                 {/* Brand / Logo */}
                 <Link to="/" className="flex items-center gap-3 group">
