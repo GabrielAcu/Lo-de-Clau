@@ -9,6 +9,7 @@ import {
     getSavedAdminSound,
     setSavedAdminSound
 } from '../../utils/printComanda';
+import { requestPhoneNotifications, sendPhoneNotification } from '../../utils/notifications';
 import {
     RefreshCw, Clock, Flame, Truck, CheckCircle2, XCircle, RotateCcw,
     Phone, MapPin, Printer, MessageSquare, Volume2, VolumeX, Send
@@ -102,6 +103,11 @@ const OrdersManager = () => {
                 if (newPending.length > 0) {
                     if (soundEnabled) playNewOrderSound();
                     toast.success(`🔔 ¡Nuevo pedido recibido! (#${newPending[0].id})`);
+                    sendPhoneNotification(
+                        `🔔 ¡Nuevo Pedido #${newPending[0].id}!`,
+                        `${newPending[0].cliente_nombre || 'Cliente'} — Total $${Number(newPending[0].total || 0).toLocaleString('es-AR')}`,
+                        { tag: `lodeclau-admin-${newPending[0].id}`, url: '/pos' }
+                    );
                 }
             }
 
@@ -265,7 +271,10 @@ const OrdersManager = () => {
                         onClick={() => {
                             const next = !soundEnabled;
                             setSoundEnabled(next);
-                            if (next) playNewOrderSound(selectedSound);
+                            if (next) {
+                                playNewOrderSound(selectedSound);
+                                requestPhoneNotifications().catch(() => {});
+                            }
                         }}
                         style={{
                             display: 'inline-flex',

@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getFallbackProductImage } from '../utils/categoryIcons';
+import { requestPhoneNotifications } from '../utils/notifications';
 
 const Cart = () => {
     const { cart, isCartOpen, setIsCartOpen, removeFromCart, updateQuantity, total, clearCart } = useCart();
@@ -72,6 +73,8 @@ const Cart = () => {
         }
 
         setSubmitting(true);
+        // Pedir permiso de notificaciones del teléfono en el gesto del usuario al confirmar pedido
+        requestPhoneNotifications().catch(() => {});
         try {
             const direccionFinal = form.tipo_entrega === 'delivery'
                 ? selectedDeliveryAddress

@@ -2,6 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Clock, Flame, Truck, CheckCircle2, XCircle, Send, ArrowLeft, RefreshCw, MessageSquare, Bell } from 'lucide-react';
 import { playCustomerNotificationSound } from '../utils/printComanda';
+import {
+    getNotificationPermission,
+    requestPhoneNotifications,
+    sendPhoneNotification
+} from '../utils/notifications';
 
 const STEPS = [
     { key: 'pendiente', label: 'Recibido', desc: 'Esperando confirmación del local...', icon: Clock },
@@ -18,7 +23,21 @@ const OrderTrackingPage = () => {
     const [replyText, setReplyText] = useState('');
     const [sendingReply, setSendingReply] = useState(false);
     const [liveAlert, setLiveAlert] = useState(null);
+    const [notifPermission, setNotifPermission] = useState(getNotificationPermission());
     const prevStateRef = useRef({ initialized: false, estado: null, localMsgCount: 0 });
+
+    const handleEnableNotifications = async () => {
+        const res = await requestPhoneNotifications();
+        setNotifPermission(res);
+        if (res === 'granted') {
+            playCustomerNotificationSound();
+            sendPhoneNotification(
+                '🍕 Lo de Clau — Avisos activados',
+                `Te vamos a avisar en tu celular apenas aceptemos o actualicemos tu Pedido #${id}.`,
+                { tag: `lodeclau-order-${id}`, url: `/pedido/${id}` }
+            );
+        }
+    };
 
     const fetchOrder = async (silent = false) => {
         if (!silent) setLoading(true);
@@ -31,9 +50,18 @@ const OrderTrackingPage = () => {
                 .filter((m) => m.de === 'local').length;
 
             if (prevStateRef.current.initialized) {
+                const allLocalMsgs = (Array.isArray(fetched?.detalles?.mensajes) ? fetched.detalles.mensajes : [])
+                    .filter((m) => m.de === 'local');
+
                 if (localMsgs > prevStateRef.current.localMsgCount) {
+                    const lastMsg = allLocalMsgs[allLocalMsgs.length - 1]?.texto || 'Tenés un nuevo aviso sobre tu pedido.';
                     playCustomerNotificationSound();
-                    setLiveAlert('💬 ¡Lo de Clau te envió un mensaje sobre tu pedido!');
+                    setLiveAlert(`💬 Lo de Clau: "${lastMsg}"`);
+                    sendPhoneNotification(
+                        `💬 Mensaje de Lo de Clau (Pedido #${fetched.id})`,
+                        lastMsg,
+                        { tag: `lodeclau-msg-${fetched.id}`, url: `/pedido/${fetched.id}` }
+                    );
                 } else if (fetched.estado !== prevStateRef.current.estado) {
                     playCustomerNotificationSound();
                     const statusLabels = {
@@ -43,7 +71,13 @@ const OrderTrackingPage = () => {
                         cancelado: '❌ Tu pedido fue cancelado.',
                         no_entregado: '↩️ No se pudo entregar tu pedido.'
                     };
-                    setLiveAlert(statusLabels[fetched.estado] || '🔔 El estado de tu pedido se actualizó.');
+                    const msg = statusLabels[fetched.estado] || '🔔 El estado de tu pedido se actualizó.';
+                    setLiveAlert(msg);
+                    sendPhoneNotification(
+                        `🍕 Lo de Clau — Pedido #${fetched.id}`,
+                        msg,
+                        { tag: `lodeclau-status-${fetched.id}`, url: `/pedido/${fetched.id}` }
+                    );
                 }
             }
 
@@ -133,6 +167,25 @@ const OrderTrackingPage = () => {
                     <RefreshCw size={13} /> En vivo
                 </button>
             </div>
+
+            {/* Botón para activar notificaciones del teléfono si aún no dio permiso */}
+            {notifPermission === 'default' && !isCancelled && estadoActual !== 'entregado' && (
+                <div className="mb-5 p-4 rounded-2xl bg-[#f5a623]/15 border border-[#f5a623]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="text-sm text-amber-100">
+                        <strong className="block text-white">🔔 Activá las notificaciones en tu celular</strong>
+                        <span className="text-xs text-amber-200/90">
+                            Así te suena el teléfono cuando aceptemos tu pedido o si necesitamos avisarte algo.
+                        </span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={handleEnableNotifications}
+                        className="px-4 py-2.5 rounded-xl bg-[#f5a623] hover:bg-[#e59410] text-[#111] font-extrabold text-xs uppercase tracking-wider border-0 cursor-pointer flex-shrink-0"
+                    >
+                        Activar avisos
+                    </button>
+                </div>
+            )}
 
             {/* Banner de notificación en vivo cuando el local responde o cambia estado */}
             {liveAlert && (
