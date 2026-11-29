@@ -85,18 +85,16 @@ La idea es completar **una etapa (o parte de una etapa) por sesión**, probando 
 
 ---
 
-### 🗄️ Etapa 2: Migración de Supabase a Neon (PostgreSQL) + Vercel *(En progreso)*
+### 🗄️ Etapa 2: Migración de Supabase a Neon (PostgreSQL) + Vercel *(Casi lista — falta deploy en Vercel)*
 **Objetivo:** Reemplazar Supabase por **Neon** + **Vercel Serverless Functions (`/api/...`)** y dejar el deploy andando en Vercel.
 
 - [x] Crear esquema SQL limpio para Neon (sin recetas ni Supabase): `database/neon_schema.sql`.
 - [x] Preparar configuración base de Vercel (`vercel.json`) y variables de entorno (`.env.example`).
-- [ ] Crear proyecto y base de datos en **Neon**, ejecutar `database/neon_schema.sql` y copiar `DATABASE_URL`.
-- [ ] Instalar `@neondatabase/serverless` y crear API backend liviana en `api/` (Vercel Serverless Functions):
-  - Endpoints para productos, categorías, insumos, compras, gastos, ventas y reportes.
-  - Autenticación simple para el panel admin (login + token seguro en Vercel).
-- [ ] Reemplazar las llamadas de `src/lib/supabase.js` por un cliente propio (`src/lib/api.js`) que consuma `/api/...`.
-- [ ] Quitar la dependencia `@supabase/supabase-js` de `package.json` una vez migrado.
-- [ ] Configurar `DATABASE_URL` y `JWT_SECRET` en **Vercel** y probar el primer deploy funcional.
+- [x] Crear proyecto y base de datos en **Neon** y ejecutar `database/neon_schema.sql`.
+- [x] Instalar `@neondatabase/serverless` y crear API backend liviana en `api/` (`_db.js`, `_auth.js`, `health.js`, `auth.js`, `db.js`).
+- [x] Reemplazar Supabase en `src/lib/supabase.js` y `src/context/AuthContext.jsx` por nuestro cliente contra `/api/db` y `/api/auth`.
+- [x] Quitar la dependencia `@supabase/supabase-js` de `package.json`.
+- [ ] Configurar `DATABASE_URL` y `JWT_SECRET` en **Vercel**, hacer deploy y verificar `/api/health`.
 
 ---
 

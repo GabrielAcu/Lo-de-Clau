@@ -1,77 +1,111 @@
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { getStoredToken, setStoredToken } from '../lib/supabase';
 
-import React, { createContext, useContext, useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+const AuthContext = createContext({});
 
-const AuthContext = createContext({})
-
-export const useAuth = () => useContext(AuthContext)
+export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }) => {
-    const [user, setUser] = useState(null)
-    const [profile, setProfile] = useState(null)
-    const [loading, setLoading] = useState(true)
+    const [user, setUser] = useState(null);
+    const [profile, setProfile] = useState(null);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        // 1. Get initial session
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            setUser(session?.user ?? null)
-            if (session?.user) fetchProfile(session.user.id)
-            else setLoading(false)
-        })
+        checkSession();
+    }, []);
 
-        // 2. Listen for changes
-        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-            setUser(session?.user ?? null)
-            if (session?.user) fetchProfile(session.user.id)
-            else {
-                setProfile(null)
-                setLoading(false)
-            }
-        })
-
-        return () => subscription.unsubscribe()
-    }, [])
-
-    const fetchProfile = async (userId) => {
-        try {
-            const { data, error } = await supabase
-                .from('profiles')
-                .select('*')
-                .eq('id', userId)
-                .single()
-
-            if (error && error.code !== 'PGRST116') {
-                console.error('Error fetching profile:', error)
-            }
-            setProfile(data)
-        } catch (error) {
-            console.error('Error fetching profile:', error)
-        } finally {
-            setLoading(false)
+    const checkSession = async () => {
+        const token = getStoredToken();
+        if (!token) {
+            setLoading(false);
+            return;
         }
-    }
 
-    const signUp = async (email, password, metadata) => {
-        return supabase.auth.signUp({
-            email,
-            password,
-            options: {
-                data: metadata, // { nombre: '...', telefono: '...' }
-            },
-        })
-    }
+        try {
+            const res = await fetch('/api/auth', {
+                method: 'GET',
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            const data = await res.json();
+            if (res.ok && data.user) {
+                setUser(data.user);
+                setProfile({ ...data.user, role: data.user.rol });
+            } else {
+                setStoredToken(null);
+                setUser(null);
+                setProfile(null);
+            }
+        } catch (error) {
+            console.error('Error verificando sesión:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
-    const signIn = (email, password) => {
-        return supabase.auth.signInWithPassword({ email, password })
-    }
+    const signUp = async (email, password, metadata = {}) => {
+        try {
+            const res = await fetch('/api/auth', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'register',
+                    email,
+                    password,
+                    nombre: metadata?.nombre || '',
+                    telefono: metadata?.telefono || ''
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                return { data: null, error: { message: data.error || 'Error al registrarse' } };
+            }
 
-    const signOut = () => {
-        return supabase.auth.signOut()
-    }
+            setStoredToken(data.token);
+            setUser(data.user);
+            setProfile({ ...data.user, role: data.user.rol });
+            return { data: { user: data.user }, error: null };
+        } catch (error) {
+            return { data: null, error: { message: error.message } };
+        }
+    };
+
+    const signIn = async (email, password) => {
+        try {
+            const res = await fetch('/api/auth', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'login',
+                    email,
+                    password
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                return { data: null, error: { message: data.error || 'Error al iniciar sesión' } };
+            }
+
+            setStoredToken(data.token);
+            setUser(data.user);
+            setProfile({ ...data.user, role: data.user.rol });
+            return { data: { user: data.user }, error: null };
+        } catch (error) {
+            return { data: null, error: { message: error.message } };
+        }
+    };
+
+    const signOut = async () => {
+        setStoredToken(null);
+        setUser(null);
+        setProfile(null);
+        return { error: null };
+    };
+
+    const isAdmin = user?.rol === 'admin' || profile?.role === 'admin';
 
     return (
-        <AuthContext.Provider value={{ user, profile, signUp, signIn, signOut, loading, isAdmin: profile?.role === 'admin' }}>
+        <AuthContext.Provider value={{ user, profile, signUp, signIn, signOut, loading, isAdmin }}>
             {!loading && children}
         </AuthContext.Provider>
-    )
-}
+    );
+};
