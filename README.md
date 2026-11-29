@@ -85,7 +85,7 @@ La idea es completar **una etapa (o parte de una etapa) por sesión**, probando 
 
 ---
 
-### 🗄️ Etapa 2: Migración de Supabase a Neon (PostgreSQL) + Vercel *(Casi lista — falta deploy en Vercel)*
+### 🗄️ Etapa 2: Migración de Supabase a Neon (PostgreSQL) + Vercel ✅ *(Completada)*
 **Objetivo:** Reemplazar Supabase por **Neon** + **Vercel Serverless Functions (`/api/...`)** y dejar el deploy andando en Vercel.
 
 - [x] Crear esquema SQL limpio para Neon (sin recetas ni Supabase): `database/neon_schema.sql`.
@@ -94,21 +94,19 @@ La idea es completar **una etapa (o parte de una etapa) por sesión**, probando 
 - [x] Instalar `@neondatabase/serverless` y crear API backend liviana en `api/` (`_db.js`, `_auth.js`, `health.js`, `auth.js`, `db.js`).
 - [x] Reemplazar Supabase en `src/lib/supabase.js` y `src/context/AuthContext.jsx` por nuestro cliente contra `/api/db` y `/api/auth`.
 - [x] Quitar la dependencia `@supabase/supabase-js` de `package.json`.
-- [ ] Configurar `DATABASE_URL` y `JWT_SECRET` en **Vercel**, hacer deploy y verificar `/api/health`.
+- [x] Configurar `DATABASE_URL` y `JWT_SECRET` en **Vercel**, hacer deploy y verificar `/api/health` (`"ok": true`).
 
 ---
 
-### 💰 Etapa 3: Punto de Venta (POS) y Control Financiero
+### 💰 Etapa 3: Punto de Venta (POS) y Control Financiero ✅ *(Código listo — probar en Vercel)*
 **Objetivo:** Garantizar que cada venta y gasto se refleje correctamente en el "Dinero Disponible".
 
-- [ ] Probar el flujo de ventas completo en `src/pages/POSPage.jsx` (escritorio y móvil).
-- [ ] Verificar que las ventas se guarden correctamente en `ventas` y `detalle_ventas` (sin errores por el trigger eliminado).
-- [ ] Probar `FinancialDashboard.jsx`:
-  - Tarjeta principal de **Dinero Disponible** (Ventas - Gastos).
-  - Indicadores de rentabilidad (verde/amarillo/rojo) y gráficos con datos reales.
-- [ ] Probar `ExpenseManager.jsx`:
-  - Registro de gastos por categoría, filtros por fecha/categoría y subida de comprobante.
+- [x] Corregir consultas de productos activos en `src/pages/POSPage.jsx` y `SalesManager.jsx` para Neon (sin `categorias!inner` de Supabase).
+- [x] Normalizar columnas numéricas (`DECIMAL`) en `api/db.js` para evitar errores de `.toFixed()` o sumas de texto en PostgreSQL.
+- [x] Reemplazar datos simulados (`Math.random()`) por histórico real de últimos 6 meses en `src/utils/financialCalculations.js` y optimizar `FinancialDashboard.jsx`.
+- [x] Revisar `ExpenseManager.jsx` (registro de gastos por categoría y listado).
 - [x] Eliminar archivos de respaldo obsoletos: `src/pages/POSPage.jsx.bak` y `src/pages/POSPage.css.bak`.
+- [ ] Probar en producción (`/pos`, Finanzas y Gastos) haciendo una venta y un gasto de prueba.
 
 ---
 

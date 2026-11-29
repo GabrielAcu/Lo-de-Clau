@@ -83,14 +83,46 @@ export const getDistribucionGastos = async (supabase) => {
     }));
 };
 
-// Obtener histórico de ventas vs gastos (últimos 6 meses)
+// Obtener histórico real de ventas vs gastos (últimos 6 meses)
 export const getHistoricoFinanciero = async (supabase) => {
-    // Para simplificar por ahora, devolvemos datos vacíos o simulados si no hay una tabla histórica compleja
-    // En un futuro se podría iterar mes a mes
-    const meses = ['Ago', 'Sep', 'Oct', 'Nov', 'Dic', 'Ene'];
-    return meses.map(mes => ({
-        mes,
-        ventas: Math.floor(Math.random() * 100000) + 50000,
-        gastos: Math.floor(Math.random() * 50000) + 20000
-    }));
+    const nombresMes = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    const ahora = new Date();
+    const inicio = new Date(ahora.getFullYear(), ahora.getMonth() - 5, 1);
+
+    const [{ data: ventasData }, { data: gastosData }] = await Promise.all([
+        supabase
+            .from('ventas')
+            .select('total, fecha')
+            .gte('fecha', inicio.toISOString()),
+        supabase
+            .from('gastos')
+            .select('monto, fecha')
+            .gte('fecha', inicio.toISOString().split('T')[0])
+    ]);
+
+    const meses = [];
+    for (let i = 5; i >= 0; i--) {
+        const d = new Date(ahora.getFullYear(), ahora.getMonth() - i, 1);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        meses.push({ key, mes: nombresMes[d.getMonth()], ventas: 0, gastos: 0 });
+    }
+
+    const byKey = new Map(meses.map((m) => [m.key, m]));
+
+    (ventasData || []).forEach((v) => {
+        if (!v.fecha) return;
+        const d = new Date(v.fecha);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const slot = byKey.get(key);
+        if (slot) slot.ventas += parseFloat(v.total || 0);
+    });
+
+    (gastosData || []).forEach((g) => {
+        if (!g.fecha) return;
+        const key = String(g.fecha).slice(0, 7);
+        const slot = byKey.get(key);
+        if (slot) slot.gastos += parseFloat(g.monto || 0);
+    });
+
+    return meses.map(({ mes, ventas, gastos }) => ({ mes, ventas, gastos }));
 };

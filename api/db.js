@@ -39,6 +39,44 @@ const RELATIONS = {
 
 const VALID_IDENT = /^[a-z_][a-z0-9_]*$/i;
 
+const NUMERIC_COLUMNS = new Set([
+    'precio',
+    'costo_produccion',
+    'margen_ganancia',
+    'precio_sugerido',
+    'stock_actual',
+    'stock_minimo',
+    'costo_unitario',
+    'costo_total',
+    'cantidad',
+    'monto',
+    'total',
+    'precio_unitario',
+    'subtotal',
+    'orden',
+    'precio_calculado',
+    'margen_real',
+    'cantidad_a_comprar',
+    'ventas_totales',
+    'gastos_totales',
+    'dinero_disponible'
+]);
+
+function normalizeRow(row) {
+    if (!row || typeof row !== 'object') return row;
+    const out = {};
+    for (const [key, val] of Object.entries(row)) {
+        if (NUMERIC_COLUMNS.has(key) && typeof val === 'string' && val.trim() !== '' && !Number.isNaN(Number(val))) {
+            out[key] = Number(val);
+        } else if (val && typeof val === 'object' && !Array.isArray(val) && !(val instanceof Date)) {
+            out[key] = normalizeRow(val);
+        } else {
+            out[key] = val;
+        }
+    }
+    return out;
+}
+
 function assertValidIdent(name, label = 'identificador') {
     if (!VALID_IDENT.test(String(name))) {
         throw new Error(`Nombre de ${label} inválido: ${name}`);
@@ -270,6 +308,8 @@ export default async function handler(req, res) {
         } else {
             return res.status(400).json({ error: { message: `Acción no soportada: ${action}` } });
         }
+
+        rows = rows.map(normalizeRow);
 
         if (single) {
             return res.status(200).json({ data: rows[0] || null, error: null });

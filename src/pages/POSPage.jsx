@@ -35,12 +35,22 @@ const POSPage = () => {
         try {
             setLoading(true);
 
-            // Cargar productos activos
-            const { data: productsData } = await supabase
-                .from('productos')
-                .select('*, categorias!inner(activa)')
-                .eq('categorias.activa', true)
-                .order('nombre');
+            // Cargar categorías activas y sus productos
+            const { data: activeCats } = await supabase
+                .from('categorias')
+                .select('id')
+                .eq('activa', true);
+
+            const activeIds = (activeCats || []).map(c => c.id);
+            let productsData = [];
+            if (activeIds.length > 0) {
+                const { data } = await supabase
+                    .from('productos')
+                    .select('*')
+                    .in('categoria_id', activeIds)
+                    .order('nombre');
+                productsData = data || [];
+            }
 
             // Cargar ventas del día
             const today = new Date().toISOString().split('T')[0];
@@ -49,9 +59,9 @@ const POSPage = () => {
                 .select('total')
                 .gte('fecha', today);
 
-            const total = salesData?.reduce((sum, sale) => sum + sale.total, 0) || 0;
+            const total = (salesData || []).reduce((sum, sale) => sum + Number(sale.total || 0), 0);
 
-            setProducts(productsData || []);
+            setProducts(productsData);
             setTodaySales(total);
         } catch (error) {
             console.error('Error loading data:', error);

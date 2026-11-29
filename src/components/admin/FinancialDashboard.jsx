@@ -30,14 +30,15 @@ const FinancialDashboard = () => {
     const fetchData = async () => {
         setLoading(true);
         try {
-            const [ventas, gastos, disponible, rentabilidad, distribucion, historico] = await Promise.all([
+            const [ventas, gastos, distribucion, historico] = await Promise.all([
                 getVentasMesActual(supabase),
                 getGastosMesActual(supabase),
-                getDineroDisponible(supabase),
-                getRentabilidad(supabase),
                 getDistribucionGastos(supabase),
                 getHistoricoFinanciero(supabase)
             ]);
+
+            const disponible = ventas - gastos;
+            const rentabilidad = ventas > 0 ? ((ventas - gastos) / ventas) * 100 : 0;
 
             setStats({
                 ventas,

@@ -22,12 +22,22 @@ const SalesManager = () => {
         try {
             setLoading(true);
 
-            // Cargar productos activos
-            const { data: productsData } = await supabase
-                .from('productos')
-                .select('*, categorias!inner(activa)')
-                .eq('categorias.activa', true)
-                .order('nombre');
+            // Cargar categorías activas y sus productos
+            const { data: activeCats } = await supabase
+                .from('categorias')
+                .select('id')
+                .eq('activa', true);
+
+            const activeIds = (activeCats || []).map(c => c.id);
+            let productsData = [];
+            if (activeIds.length > 0) {
+                const { data } = await supabase
+                    .from('productos')
+                    .select('*')
+                    .in('categoria_id', activeIds)
+                    .order('nombre');
+                productsData = data || [];
+            }
 
             // Cargar ventas recientes
             const { data: salesData } = await supabase
