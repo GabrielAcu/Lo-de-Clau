@@ -66,6 +66,14 @@ const Navbar = () => {
 
                     <button
                         type="button"
+                        onClick={() => handleScrollTo('diario')}
+                        className="text-sm font-semibold text-gray-300 hover:text-white transition-colors bg-transparent border-0 cursor-pointer"
+                    >
+                        Plato del Día
+                    </button>
+
+                    <button
+                        type="button"
                         onClick={() => handleScrollTo('menu')}
                         className="text-sm font-semibold text-gray-300 hover:text-white transition-colors bg-transparent border-0 cursor-pointer"
                     >

@@ -15,6 +15,10 @@ const ActionableProductCard = ({ product, onAdd }) => {
                     src={imgSrc}
                     alt={product.nombre}
                     loading="lazy"
+                    onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = '/2018/08/bg-cat-platos.png';
+                    }}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 {/* Desktop Overlay Action (Quick Add) */}

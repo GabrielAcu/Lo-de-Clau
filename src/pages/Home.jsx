@@ -2,8 +2,8 @@ import React from 'react';
 import { Flame, ShieldCheck, Heart } from 'lucide-react';
 import Footer from '../components/Footer';
 import HeroCarousel from '../components/home/HeroCarousel';
+import DailyMenu from '../components/DailyMenu';
 import AboutUs from '../components/home/AboutUs';
-import CategoryPills from '../components/home/CategoryPills';
 import ProductGrid from '../components/ProductGrid';
 
 const VALUE_BADGES = [
@@ -31,7 +31,7 @@ const Home = () => {
                 {/* 1. Hero Editorial */}
                 <HeroCarousel />
 
-                {/* 2. Value Proposition Badges (inspirado en diseño2 y diseño3) */}
+                {/* 2. Value Proposition Badges */}
                 <section aria-label="Por qué elegir Lo de Clau" className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
                     {VALUE_BADGES.map(({ icon: Icon, title, desc }) => (
                         <div
@@ -53,7 +53,10 @@ const Home = () => {
                     ))}
                 </section>
 
-                {/* 3. Menú Principal (lo más importante arriba, siguiendo jerarquía visual) */}
+                {/* 3. Plato del Día (sección principal destacada) */}
+                <DailyMenu />
+
+                {/* 4. Nuestro Menú (tarjetas grandes con íconos integrados) */}
                 <section id="menu" className="scroll-mt-32">
                     <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 md:mb-8 gap-2">
                         <div>
@@ -72,18 +75,14 @@ const Home = () => {
                         </p>
                     </div>
 
-                    <div className="mb-8">
-                        <CategoryPills />
-                    </div>
-
                     <ProductGrid />
                 </section>
 
-                {/* 4. Sobre Nosotros */}
+                {/* 5. Sobre Nosotros */}
                 <AboutUs />
             </div>
 
-            {/* 5. Footer / Contacto */}
+            {/* 6. Footer / Contacto */}
             <div id="contacto" className="mt-16">
                 <Footer />
             </div>
