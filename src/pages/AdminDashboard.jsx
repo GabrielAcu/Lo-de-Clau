@@ -34,6 +34,8 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [editingProduct, setEditingProduct] = useState(null)
+    const [selectedProdCategory, setSelectedProdCategory] = useState('all')
+    const [productSearch, setProductSearch] = useState('')
 
     // Form State
     const [formData, setFormData] = useState({
@@ -318,14 +320,137 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
     )
 
 
-    const renderProducts = () => (
+    const handleBulkCategoryDisponible = async (categoryId, nextVal) => {
+        const { error } = await supabase
+            .from('productos')
+            .update({ disponible: nextVal })
+            .eq('categoria_id', Number(categoryId))
+
+        if (!error) {
+            setProducts(prev => prev.map(p => String(p.categoria_id) === String(categoryId) ? { ...p, disponible: nextVal } : p))
+            toast.success(nextVal ? '✅ Todos los productos de esta categoría quedaron DISPONIBLES' : '🔴 Todos los productos de esta categoría marcados como ¡MUY PRONTO!')
+        } else {
+            toast.error('Error al actualizar los productos')
+        }
+    }
+
+    const renderProducts = () => {
+        const filteredProducts = products.filter(p => {
+            const matchCat = selectedProdCategory === 'all' || String(p.categoria_id) === selectedProdCategory
+            const q = productSearch.trim().toLowerCase()
+            const matchSearch = !q || p.nombre.toLowerCase().includes(q)
+            return matchCat && matchSearch
+        })
+
+        return (
         <div className="fade-in">
             <div className="admin-header-actions">
-                <h2>Gestión de Productos</h2>
+                <h2>Gestión de Productos ({filteredProducts.length})</h2>
                 <button onClick={handleAddNew} className="btn-primary">
                     <Plus size={20} /> Nuevo Producto
                 </button>
             </div>
+
+            {/* Filtro por categoría + buscador para evitar scroll infinito */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '16px', background: 'rgba(255,255,255,0.03)', padding: '14px', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                    <button
+                        type="button"
+                        onClick={() => setSelectedProdCategory('all')}
+                        style={{
+                            padding: '6px 12px',
+                            borderRadius: '999px',
+                            border: selectedProdCategory === 'all' ? '1px solid #e44d26' : '1px solid rgba(255,255,255,0.14)',
+                            background: selectedProdCategory === 'all' ? '#e44d26' : 'rgba(255,255,255,0.06)',
+                            color: '#fff',
+                            fontSize: '0.82rem',
+                            fontWeight: 700,
+                            cursor: 'pointer'
+                        }}
+                    >
+                        Todas ({products.length})
+                    </button>
+                    {categories.map(cat => {
+                        const count = products.filter(p => String(p.categoria_id) === String(cat.id)).length
+                        const active = selectedProdCategory === String(cat.id)
+                        return (
+                            <button
+                                key={cat.id}
+                                type="button"
+                                onClick={() => setSelectedProdCategory(String(cat.id))}
+                                style={{
+                                    padding: '6px 12px',
+                                    borderRadius: '999px',
+                                    border: active ? '1px solid #e44d26' : '1px solid rgba(255,255,255,0.14)',
+                                    background: active ? '#e44d26' : 'rgba(255,255,255,0.06)',
+                                    color: '#fff',
+                                    fontSize: '0.82rem',
+                                    fontWeight: 700,
+                                    cursor: 'pointer'
+                                }}
+                            >
+                                {cat.nombre} ({count})
+                            </button>
+                        )
+                    })}
+                </div>
+
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
+                    <input
+                        type="text"
+                        placeholder="Buscar producto por nombre..."
+                        value={productSearch}
+                        onChange={(e) => setProductSearch(e.target.value)}
+                        style={{
+                            flex: '1 1 220px',
+                            padding: '9px 12px',
+                            borderRadius: '10px',
+                            border: '1px solid rgba(255,255,255,0.16)',
+                            background: '#1c1c20',
+                            color: '#fff',
+                            fontSize: '0.9rem'
+                        }}
+                    />
+
+                    {selectedProdCategory !== 'all' && (
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                            <button
+                                type="button"
+                                onClick={() => handleBulkCategoryDisponible(selectedProdCategory, true)}
+                                style={{
+                                    padding: '8px 12px',
+                                    borderRadius: '10px',
+                                    border: '1px solid rgba(74, 222, 128, 0.4)',
+                                    background: 'rgba(74, 222, 128, 0.15)',
+                                    color: '#4ade80',
+                                    fontSize: '0.78rem',
+                                    fontWeight: 700,
+                                    cursor: 'pointer'
+                                }}
+                            >
+                                ✅ Activar todos
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => handleBulkCategoryDisponible(selectedProdCategory, false)}
+                                style={{
+                                    padding: '8px 12px',
+                                    borderRadius: '10px',
+                                    border: '1px solid rgba(239, 68, 68, 0.45)',
+                                    background: 'rgba(239, 68, 68, 0.15)',
+                                    color: '#f87171',
+                                    fontSize: '0.78rem',
+                                    fontWeight: 700,
+                                    cursor: 'pointer'
+                                }}
+                            >
+                                🔴 Poner "¡Muy Pronto!" a todos
+                            </button>
+                        </div>
+                    )}
+                </div>
+            </div>
+
             {/* Desktop Table View */}
             <div className="products-table-container desktop-only-table">
                 <table className="admin-table">
@@ -339,7 +464,7 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
                         </tr>
                     </thead>
                     <tbody>
-                        {products.map(product => {
+                        {filteredProducts.map(product => {
                             const isDisp = product.disponible !== false
                             return (
                             <tr key={product.id}>
@@ -389,8 +514,8 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
 
             {/* Mobile Card View */}
             <div className="mobile-products-list">
-                {products.length > 0 ? (
-                    products.map(product => (
+                {filteredProducts.length > 0 ? (
+                    filteredProducts.map(product => (
                         <div key={product.id} className="mobile-product-card">
                             <div className="product-card-header">
                                 <div className="product-thumb-small">
@@ -431,12 +556,13 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
                     ))
                 ) : (
                     <div className="empty-state">
-                        <p>No hay productos registrados.</p>
+                        <p>No hay productos en esta vista.</p>
                     </div>
                 )}
             </div>
         </div>
-    )
+        )
+    }
 
     const renderMenu = () => (
         <div className="fade-in centered-placeholder">

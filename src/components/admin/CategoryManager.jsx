@@ -219,7 +219,7 @@ const CategoryManager = () => {
                                 className={`btn-toggle ${category.activa ? 'deactivate' : 'activate'}`}
                                 onClick={() => toggleCategory(category.id, category.activa)}
                             >
-                                {category.activa ? 'Desactivar' : 'Activar Categoría'}
+                                {category.activa ? '🔴 Poner sello "¡MUY PRONTO!"' : '✅ Activar (Disponible)'}
                             </button>
                         </div>
                     </div>
