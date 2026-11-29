@@ -1,4 +1,4 @@
-import { getDineroDisponible } from './financialCalculations';
+import { getDineroDisponible, PAID_ORDER_STATUSES } from './financialCalculations';
 
 // Helper para calcular distribución de gastos
 const calcularDistribucionGastos = (gastos) => {
@@ -22,10 +22,11 @@ export const generarReporteMensual = async (supabase, mes, año) => {
         const inicioMes = new Date(año, mes - 1, 1);
         const finMes = new Date(año, mes, 0, 23, 59, 59, 999);
 
-        // Obtener ventas del mes
+        // Obtener ventas cobradas del mes
         const { data: ventas, error: ventasError } = await supabase
             .from('ventas')
-            .select('total, detalles')
+            .select('total, detalles, estado')
+            .in('estado', PAID_ORDER_STATUSES)
             .gte('fecha', inicioMes.toISOString())
             .lte('fecha', finMes.toISOString());
 
@@ -161,7 +162,8 @@ export const proyectarFlujoCaja = async (supabase, mesesAdelante = 3) => {
 
         const { data: historicoVentas } = await supabase
             .from('ventas')
-            .select('total')
+            .select('total, estado')
+            .in('estado', PAID_ORDER_STATUSES)
             .gte('fecha', hace3Meses.toISOString());
 
         const promedioVentas = historicoVentas && historicoVentas.length > 0

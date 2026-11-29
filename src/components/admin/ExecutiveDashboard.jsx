@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import { generarReporteMensual, proyectarFlujoCaja } from '../../utils/reportCalculations';
+import { PAID_ORDER_STATUSES } from '../../utils/financialCalculations';
 import { TrendingUp, DollarSign, AlertTriangle, Package, Calendar } from 'lucide-react';
 import SimpleChart from './shared/SimpleChart'; // Reusing or creating a simple chart component
 import ExpansionAdvisor from './ExpansionAdvisor';
@@ -35,17 +36,26 @@ const ExecutiveDashboard = ({ setActiveView }) => {
             // 1. Reporte Financiero Mensual
             const reporte = await generarReporteMensual(supabase, mes, anio);
 
-            // 2. Ventas de Hoy
+            // 2. Ventas cobradas de Hoy
             const startOfDay = new Date();
             startOfDay.setHours(0, 0, 0, 0);
 
             const { data: ventasHoyData } = await supabase
                 .from('ventas')
-                .select('total')
+                .select('total, estado')
+                .in('estado', PAID_ORDER_STATUSES)
                 .gte('fecha', startOfDay.toISOString());
 
-            const ventasHoy = ventasHoyData?.reduce((sum, v) => sum + v.total, 0) || 0;
+            const ventasHoy = (ventasHoyData || []).reduce((sum, v) => sum + Number(v.total || 0), 0);
             const pedidosHoy = ventasHoyData?.length || 0;
+
+            // Pedidos activos (pendientes, en preparación o en camino)
+            const { data: pedidosActivosData } = await supabase
+                .from('ventas')
+                .select('id, estado')
+                .in('estado', ['pendiente', 'en_preparacion', 'en_camino']);
+
+            const pedidosActivos = pedidosActivosData?.length || 0;
 
             setKpis({
                 ventasMes: reporte?.totalVentas || 0,
@@ -54,18 +64,26 @@ const ExecutiveDashboard = ({ setActiveView }) => {
                 margen: reporte?.rentabilidad || 0,
                 ventasHoy,
                 pedidosHoy,
-                pedidosMes: reporte?.cantidadVentas || 0
+                pedidosMes: reporte?.cantidadVentas || 0,
+                pedidosActivos
             });
 
-            // 3. Alertas de Stock Bajo
+            // 3. Alertas de Stock Bajo + Pedidos Activos
             const { data: stockBajo } = await supabase
                 .from('insumos')
                 .select('nombre, unidad, stock_actual, stock_minimo');
 
-            // Filtrar en JavaScript
             const lowStockAlerts = (stockBajo || [])
                 .filter(i => i.stock_actual < i.stock_minimo)
                 .map(i => ({ type: 'stock', message: `Stock bajo: ${i.nombre} (${i.stock_actual} ${i.unidad || ''})`, key: i.nombre }));
+
+            if (pedidosActivos > 0) {
+                lowStockAlerts.unshift({
+                    type: 'orders',
+                    message: `Tenés ${pedidosActivos} pedido(s) activo(s) por gestionar`,
+                    key: 'active-orders'
+                });
+            }
 
             setAlertas(lowStockAlerts);
 
@@ -168,6 +186,9 @@ const ExecutiveDashboard = ({ setActiveView }) => {
                                             <li key={i} className={`alert-item ${alert.type}`}>
                                                 <AlertTriangle size={16} />
                                                 {alert.message}
+                                                {alert.type === 'orders' && (
+                                                    <button onClick={() => setActiveView('orders')} className="action-link">Gestionar Pedidos</button>
+                                                )}
                                                 {alert.type === 'stock' && (
                                                     <button onClick={() => setActiveView('inventory')} className="action-link">Ver Inventario</button>
                                                 )}

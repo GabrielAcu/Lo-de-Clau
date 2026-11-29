@@ -107,7 +107,7 @@ const Navbar = () => {
 
                     {isAdmin && (
                         <Link
-                            to="/pos"
+                            to="/admin"
                             className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#e44d26] hover:bg-[#cf3f1a] text-white text-sm font-semibold shadow-md shadow-[#e44d26]/20 transition-all"
                         >
                             <LayoutDashboard size={17} />

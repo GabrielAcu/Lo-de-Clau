@@ -23,7 +23,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/pos" element={<ProtectedRoute adminOnly={true}><POSPage /></ProtectedRoute>} />
-        <Route path="/admin" element={<Navigate to="/pos" replace />} />
+        <Route path="/admin" element={<ProtectedRoute adminOnly={true}><AdminDashboard /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Cart />

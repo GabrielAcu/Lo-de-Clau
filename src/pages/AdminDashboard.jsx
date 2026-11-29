@@ -12,6 +12,7 @@ import ExpenseManager from '../components/admin/ExpenseManager'
 import ExpansionAdvisor from '../components/admin/ExpansionAdvisor'
 import ReportsManager from '../components/admin/ReportsManager'
 import ExecutiveDashboard from '../components/admin/ExecutiveDashboard'
+import OrdersManager from '../components/admin/OrdersManager'
 import { useToast } from '../context/ToastContext'
 
 const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPOS = null }) => {
@@ -488,7 +489,7 @@ const AdminDashboard = ({ initialView = null, mobileEmbedded = false, onBackToPO
                         </div>
                     )}
                     {activeView === 'expenses' && <ExpenseManager />}
-                    {activeView === 'orders' && renderOrders()}
+                    {activeView === 'orders' && <OrdersManager />}
                     {/* Sales View removed as redundant */}
                     {activeView === 'products' && renderProducts()}
                     {activeView === 'inventory' && renderInventory()}

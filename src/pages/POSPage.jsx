@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { Settings, LogOut, User } from 'lucide-react';
+import { PAID_ORDER_STATUSES } from '../utils/financialCalculations';
+import { Settings, LogOut, User, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import AdminDashboard from './AdminDashboard';
@@ -13,6 +14,9 @@ import './POSPage.css';
 
 const POSPage = () => {
     const [products, setProducts] = useState([]);
+    const [categories, setCategories] = useState([]);
+    const [selectedCategory, setSelectedCategory] = useState('all');
+    const [searchTerm, setSearchTerm] = useState('');
     const [cart, setCart] = useState([]);
     const [loading, setLoading] = useState(true);
     // const [showAdminPanel, setShowAdminPanel] = useState(false); // Removed in favor of activeTab='admin'
@@ -38,10 +42,17 @@ const POSPage = () => {
             // Cargar categorías activas y sus productos
             const { data: activeCats } = await supabase
                 .from('categorias')
-                .select('id')
-                .eq('activa', true);
+                .select('id, nombre, orden')
+                .eq('activa', true)
+                .order('orden', { ascending: true });
 
-            const activeIds = (activeCats || []).map(c => c.id);
+            const catsList = activeCats || [];
+            setCategories(catsList);
+            if (catsList.length > 0 && selectedCategory === 'all') {
+                setSelectedCategory(String(catsList[0].id));
+            }
+
+            const activeIds = catsList.map(c => c.id);
             let productsData = [];
             if (activeIds.length > 0) {
                 const { data } = await supabase
@@ -52,11 +63,12 @@ const POSPage = () => {
                 productsData = data || [];
             }
 
-            // Cargar ventas del día
+            // Cargar ventas cobradas del día
             const today = new Date().toISOString().split('T')[0];
             const { data: salesData } = await supabase
                 .from('ventas')
-                .select('total')
+                .select('total, estado')
+                .in('estado', PAID_ORDER_STATUSES)
                 .gte('fecha', today);
 
             const total = (salesData || []).reduce((sum, sale) => sum + Number(sale.total || 0), 0);
@@ -188,9 +200,9 @@ const POSPage = () => {
                             <User size={20} />
                             <span>{user?.email}</span>
                         </div>
-                        <button className="btn-admin" onClick={() => setActiveTab('admin')}>
+                        <button className="btn-admin" onClick={() => navigate('/admin')}>
                             <Settings size={20} />
-                            <span>Administración</span>
+                            <span>Panel Admin</span>
                         </button>
                         <button className="btn-logout" onClick={handleLogout}>
                             <LogOut size={20} />
@@ -208,9 +220,75 @@ const POSPage = () => {
                             <h2 style={{ fontSize: '1.5rem', margin: 0 }}>🍕 Ventas</h2>
                         </div>
 
-                        <h2 className="desktop-only">Productos</h2>
+                        <h2 className="desktop-only">Venta en Mostrador</h2>
+
+                        {/* Buscador y filtro por categoría */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '16px' }}>
+                            <div style={{ position: 'relative' }}>
+                                <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
+                                <input
+                                    type="text"
+                                    placeholder="Buscar producto (ej: muzzarella, coca, empanada)..."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    style={{
+                                        width: '100%',
+                                        padding: '10px 12px 10px 36px',
+                                        borderRadius: '10px',
+                                        border: '1px solid rgba(255,255,255,0.15)',
+                                        background: 'rgba(255,255,255,0.06)',
+                                        color: '#fff',
+                                        fontSize: '0.9rem'
+                                    }}
+                                />
+                            </div>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedCategory('all')}
+                                    style={{
+                                        padding: '6px 12px',
+                                        borderRadius: '999px',
+                                        border: '1px solid rgba(255,255,255,0.15)',
+                                        background: selectedCategory === 'all' ? '#e44d26' : 'rgba(255,255,255,0.06)',
+                                        color: '#fff',
+                                        fontSize: '0.8rem',
+                                        fontWeight: 600,
+                                        cursor: 'pointer'
+                                    }}
+                                >
+                                    Todas
+                                </button>
+                                {categories.map((cat) => (
+                                    <button
+                                        key={cat.id}
+                                        type="button"
+                                        onClick={() => setSelectedCategory(String(cat.id))}
+                                        style={{
+                                            padding: '6px 12px',
+                                            borderRadius: '999px',
+                                            border: '1px solid rgba(255,255,255,0.15)',
+                                            background: selectedCategory === String(cat.id) ? '#e44d26' : 'rgba(255,255,255,0.06)',
+                                            color: '#fff',
+                                            fontSize: '0.8rem',
+                                            fontWeight: 600,
+                                            cursor: 'pointer'
+                                        }}
+                                    >
+                                        {cat.nombre}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
                         <div className="products-grid">
-                            {products.map(product => (
+                            {products
+                                .filter((p) => {
+                                    const matchesCat = selectedCategory === 'all' || String(p.categoria_id) === selectedCategory;
+                                    const matchesSearch = !searchTerm.trim() || p.nombre.toLowerCase().includes(searchTerm.trim().toLowerCase());
+                                    return matchesCat && matchesSearch;
+                                })
+                                .map(product => (
                                 <div
                                     key={product.id}
                                     className="product-card"

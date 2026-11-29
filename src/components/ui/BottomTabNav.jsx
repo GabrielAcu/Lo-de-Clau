@@ -24,7 +24,7 @@ const BottomTabNav = () => {
         }
     };
 
-    const accountPath = isAdmin ? '/pos' : '/login';
+    const accountPath = isAdmin ? '/admin' : '/login';
     const accountLabel = isAdmin ? 'Panel' : (user ? 'Cuenta' : 'Ingresar');
 
     return (

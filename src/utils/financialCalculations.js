@@ -1,6 +1,9 @@
 // src/utils/financialCalculations.js
 
-// Obtener ventas del mes actual
+// Estados que cuentan como dinero real cobrado
+export const PAID_ORDER_STATUSES = ['completada', 'entregado'];
+
+// Obtener ventas cobradas del mes actual
 export const getVentasMesActual = async (supabase) => {
     const inicioMes = new Date();
     inicioMes.setDate(1);
@@ -8,14 +11,15 @@ export const getVentasMesActual = async (supabase) => {
 
     const { data, error } = await supabase
         .from('ventas')
-        .select('total')
+        .select('total, estado')
+        .in('estado', PAID_ORDER_STATUSES)
         .gte('fecha', inicioMes.toISOString());
 
     if (error) {
         console.error("Error al obtener ventas:", error);
         return 0;
     }
-    return data.reduce((sum, venta) => sum + parseFloat(venta.total || 0), 0);
+    return (data || []).reduce((sum, venta) => sum + parseFloat(venta.total || 0), 0);
 };
 
 // Obtener gastos del mes actual
@@ -92,7 +96,8 @@ export const getHistoricoFinanciero = async (supabase) => {
     const [{ data: ventasData }, { data: gastosData }] = await Promise.all([
         supabase
             .from('ventas')
-            .select('total, fecha')
+            .select('total, fecha, estado')
+            .in('estado', PAID_ORDER_STATUSES)
             .gte('fecha', inicio.toISOString()),
         supabase
             .from('gastos')

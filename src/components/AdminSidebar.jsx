@@ -8,9 +8,10 @@ const AdminSidebar = ({ activeView, setActiveView, isOpen, onClose, onBackToPOS 
     const { signOut } = useAuth();
 
     const menuItems = [
+        { id: 'dashboard', label: 'Resumen del Día', icon: LayoutDashboard },
+        { id: 'orders', label: 'Pedidos', icon: ShoppingBag },
         { id: 'financial_dashboard', label: 'Finanzas', icon: DollarSign },
         { id: 'expenses', label: 'Gastos', icon: Receipt },
-        { id: 'orders', label: 'Pedidos', icon: ShoppingBag },
         { id: 'products', label: 'Productos', icon: Package },
         { id: 'inventory', label: 'Inventario', icon: Warehouse },
         { id: 'purchases', label: 'Compras', icon: ShoppingCart },
@@ -18,7 +19,6 @@ const AdminSidebar = ({ activeView, setActiveView, isOpen, onClose, onBackToPOS 
         { id: 'categories', label: 'Categorías', icon: FolderTree },
         { id: 'reports', label: 'Reportes', icon: BarChart3 },
         { id: 'menu', label: 'Menú del Día', icon: Calendar },
-        // { id: 'settings', label: 'Configuración', icon: Settings },
     ];
 
     const handleItemClick = (id) => {
@@ -46,7 +46,7 @@ const AdminSidebar = ({ activeView, setActiveView, isOpen, onClose, onBackToPOS 
 
                 <nav className="sidebar-nav">
                     <ul>
-                        {onBackToPOS && (
+                        {onBackToPOS ? (
                             <li>
                                 <button
                                     onClick={onBackToPOS}
@@ -55,8 +55,21 @@ const AdminSidebar = ({ activeView, setActiveView, isOpen, onClose, onBackToPOS 
                                     title="Volver al Punto de Venta"
                                 >
                                     <ShoppingCart size={20} />
-                                    <span>🛒 Volver a Ventas</span>
+                                    <span>🛒 Venta Mostrador</span>
                                 </button>
+                            </li>
+                        ) : (
+                            <li>
+                                <Link
+                                    to="/pos"
+                                    onClick={() => onClose && onClose()}
+                                    className="sidebar-link return-pos"
+                                    style={{ color: '#4CAF50', borderBottom: '1px solid rgba(76, 175, 80, 0.2)', marginBottom: '10px', textDecoration: 'none' }}
+                                    title="Abrir Caja / Venta en Mostrador"
+                                >
+                                    <ShoppingCart size={20} />
+                                    <span>🛒 Venta Mostrador</span>
+                                </Link>
                             </li>
                         )}
                         {menuItems.map((item) => {
