@@ -31,24 +31,51 @@ const Cart = () => {
             return;
         }
 
-        const orderData = {
-            user_id: user.id,
-            productos: cart,
-            total: total,
+        const direccionEnvio = profile?.direccion || 'No especificada';
+        const ventaData = {
+            total: Number(total),
+            cliente_nombre: profile?.nombre || user?.nombre || user?.email || 'Cliente Web',
+            cliente_telefono: profile?.telefono || user?.telefono || null,
+            metodo_pago: 'Efectivo / Transferencia',
             estado: 'pendiente',
-            direccion_envio: profile?.direccion || 'No especificada',
-            metodo_pago: 'Efectivo / Transferencia'
+            detalles: {
+                items: cart.map(item => ({
+                    id: item.id,
+                    nombre: item.nombre,
+                    precio: Number(item.precio),
+                    quantity: item.quantity,
+                    cantidad: item.quantity
+                })),
+                direccion_envio: direccionEnvio,
+                user_id: user.id
+            },
+            notas: `Pedido web - Dirección: ${direccionEnvio}`
         };
 
-        const { error } = await supabase.from('pedidos').insert(orderData);
+        const { data: ventaCreada, error } = await supabase
+            .from('ventas')
+            .insert(ventaData)
+            .select()
+            .single();
 
         if (error) {
             alert('Error al guardar el pedido: ' + error.message);
             return;
         }
 
+        if (ventaCreada?.id) {
+            const detalles = cart.map(item => ({
+                venta_id: ventaCreada.id,
+                producto_id: item.id,
+                cantidad: item.quantity,
+                precio_unitario: Number(item.precio),
+                subtotal: Number(item.precio) * item.quantity
+            }));
+            await supabase.from('detalle_ventas').insert(detalles);
+        }
+
         const itemsList = cart.map(item => `- ${item.quantity}x ${item.nombre} ($${item.precio * item.quantity})`).join('%0A');
-        const message = `Hola! Quiero realizar un pedido:%0A%0A${itemsList}%0A%0ATotal: $${total}%0A%0ADirección: ${orderData.direccion_envio}%0ANombre: ${profile?.nombre || 'Usuario'}`;
+        const message = `Hola! Quiero realizar un pedido:%0A%0A${itemsList}%0A%0ATotal: $${total}%0A%0ADirección: ${direccionEnvio}%0ANombre: ${profile?.nombre || user?.nombre || 'Usuario'}`;
 
         const phoneNumber = "5491160426111";
         const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
