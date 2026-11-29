@@ -31,12 +31,15 @@ const CategoryManager = () => {
 
             // Cargar estadísticas de cada categoría
             const categoriesWithStats = await Promise.all(
-                data.map(async (cat) => {
-                    // Contar productos
-                    const { count: productCount } = await supabase
+                (data || []).map(async (cat) => {
+                    // Contar productos de la categoría
+                    const { data: prods } = await supabase
                         .from('productos')
-                        .select('*', { count: 'exact', head: true })
+                        .select('id')
                         .eq('categoria_id', cat.id);
+
+                    const prodIds = (prods || []).map(p => p.id);
+                    const productCount = prodIds.length;
 
                     // Calcular inversión inicial si está inactiva
                     let inversionInicial = 0;
@@ -45,30 +48,27 @@ const CategoryManager = () => {
                         inversionInicial = inversionTotal;
                     }
 
-                    // Calcular ventas del mes (si está activa)
+                    // Calcular ventas del mes (si está activa y tiene productos)
                     let ventasMes = 0;
-                    if (cat.activa) {
+                    if (cat.activa && prodIds.length > 0) {
                         const inicioMes = new Date();
                         inicioMes.setDate(1);
                         inicioMes.setHours(0, 0, 0, 0);
 
                         const { data: ventas } = await supabase
                             .from('detalle_ventas')
-                            .select(`
-                subtotal,
-                productos!inner (categoria_id)
-              `)
-                            .eq('productos.categoria_id', cat.id)
+                            .select('subtotal')
+                            .in('producto_id', prodIds)
                             .gte('created_at', inicioMes.toISOString());
 
                         if (ventas) {
-                            ventasMes = ventas.reduce((sum, v) => sum + parseFloat(v.subtotal), 0);
+                            ventasMes = ventas.reduce((sum, v) => sum + Number(v.subtotal || 0), 0);
                         }
                     }
 
                     return {
                         ...cat,
-                        productCount: productCount || 0,
+                        productCount,
                         ventasMes,
                         inversionInicial
                     };

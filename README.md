@@ -110,18 +110,13 @@ La idea es completar **una etapa (o parte de una etapa) por sesión**, probando 
 
 ---
 
-### 📦 Etapa 4: Inventario, Compras y Categorías (Flujo Simplificado)
+### 📦 Etapa 4: Inventario, Compras y Categorías (Flujo Simplificado) ✅ *(Código listo — probar en Vercel)*
 **Objetivo:** Que la gestión diaria de insumos y categorías sea rápida y sin fricción.
 
-- [ ] Probar `InventoryManager.jsx`:
-  - Alta, edición y ajuste manual rápido de stock actual y stock mínimo.
-  - Alertas visuales (`CRÍTICO` / `BAJO` / `OK`).
-- [ ] Probar `PurchaseManager.jsx`:
-  - Lista de compras sugerida automática (insumos debajo del mínimo).
-  - Al registrar una compra: verificar que sume stock al insumo y cree el gasto en `gastos`.
-- [ ] Probar `CategoryManager.jsx` y `ExpansionAdvisor.jsx`:
-  - Activar/desactivar categorías y comprobar que se refleje al instante en el catálogo público.
-  - Confirmar que solo **Pizzas** esté activa al iniciar.
+- [x] Simplificar `InventoryManager.jsx` para trabajar directo con `insumos.unidad` en Neon (sin las tablas viejas `unidades_medida` / `conversiones_unidades` ni `UnitSelector`), agregando campo de **Stock Mínimo** al alta de ingredientes.
+- [x] Corregir `CategoryManager.jsx` para contar productos y ventas del mes sin `count: 'exact'` ni `productos!inner` de Supabase.
+- [x] Verificar `PurchaseManager.jsx` (suma stock al insumo, actualiza costo unitario y registra gasto automáticamente).
+- [ ] Probar en producción: agregar/ajustar un insumo, registrar una compra y activar/desactivar una categoría.
 
 ---
 
